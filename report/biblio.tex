@@ -3,6 +3,9 @@
 \usepackage{array}
 \usepackage[margin=1.5cm, top=2cm]{geometry}
 
+\usepackage[style=numeric, sorting=none, backend=biber, url=true]{biblatex}
+\addbibresource{sources.bib}
+
 
 \begin{document}
 
@@ -17,7 +20,13 @@
         H = \frac{n_{\text{hétérozygote}}}{N}\\
         \hat{H} = \sum \frac{\hat{H}_i}{n_{\text{locus}}}\\
     \end{gather*}
-    Pour un locus : \(\hat{H} = 1 - \sum \hat{p}_i^2\) avec \(p_i\) la probabilité d'un allèle \(i\) à ce locus.
+
+    La diversité allélique connue sous le nom de diversité de Nei ou hétérozygotie attendue ($H_e$)\cite{GenPopBooklet}.
+    Elle exprime la probabilité que deux allèles choisis au hasard dans une population sont différents.
+    \[H_e = 1 - \sum^k_{i=1} p_i^2\]
+    Où \(p_i\) la fréquence d'un allèle \(i\) à ce locus et k le nombre d'allèles dans ce locus.
+
+    \noindent Cette mesure d'hétérozygotie permet de ce concentrer sur les fréquences alléliques d'un locus.
 
     \noindent Pour l'ensemble des locus : moyenne de \(\hat{H}\) à chaque locus.
     Meilleur critère pour la variabilité génétique.
@@ -30,5 +39,9 @@
     \]
 
     \subsection{Hifiasm}
+
+    \newpage
+    \addcontentsline{toc}{section}{References}
+    \printbibliography
 
 \end{document}
