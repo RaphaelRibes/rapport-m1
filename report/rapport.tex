@@ -1,0 +1,199 @@
+% Preamble
+\documentclass[leqno]{article}[11pt]
+
+% bibliography
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{csquotes}
+\usepackage[style=numeric, sorting=none, backend=biber, url=true]{biblatex}
+\addbibresource{sources.bib}
+
+% Exclude the 'note' field from the bibliography
+\AtEveryBibitem{\clearfield{note}}
+\AtEveryBibitem{\clearfield{url}}
+\setlength{\emergencystretch}{3em}
+\usepackage{subcaption} % For subfigure environment
+
+% Disable Hyphenation Globally
+% \hyphenpenalty=10000
+% \exhyphenpenalty=10000
+
+\newcommand{\adjustedTotalPages}{\number\numexpr\pageref{LastPage}-1\relax}
+
+% Packages
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{textcomp}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{indentfirst}
+\usepackage{ragged2e}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{graphicx}
+\usepackage{svg}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[margin=1.5cm, top=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{booktabs}
+\usepackage{lastpage}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{titling}
+\usepackage{wrapfig} % For wrapfigure environment
+
+% Define colors for Rust syntax highlighting
+\definecolor{rust_keyword}{RGB}{197, 66, 60} % Red for keywords
+\definecolor{rust_string}{RGB}{106, 153, 85} % Green for comments rust_comment
+\definecolor{rust_comment}{RGB}{38, 139, 210} % Blue for strings
+\definecolor{rust_background}{RGB}{245, 245, 245} % Light gray background
+
+\lstdefinelanguage{Rust}{
+    keywords={abstract, as, base, break, const, continue, crate, else, enum, extern, false, final, fn, for, if, impl, in, let, loop, match, mod, move, mut, pub, ref, return, self, static, struct, super, trait, true, type, unsafe, use, virtual, where, while},
+    sensitive=true,
+    comment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]",
+    morestring=[b]',
+    stringstyle=\color{rust_string},
+    keywordstyle=\color{rust_keyword}\bfseries,
+    commentstyle=\color{rust_comment}\itshape,
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{rust_background},
+    breaklines=true,
+    showstringspaces=false,
+    frame=single,
+    framerule=0.5pt,
+    rulecolor=\color{black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=5pt,
+    tabsize=4,
+    captionpos=b,
+    xleftmargin=10pt,
+    xrightmargin=10pt
+}
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    stringstyle=\color{red},
+    commentstyle=\color{green!50!black},
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    numbersep=5pt,
+    showstringspaces=false,
+    tabsize=4,
+    breaklines=true,
+    frame=single,
+    inputencoding=utf8,
+    extendedchars=true,
+    literate={},
+    % Reduce spacing in code blocks
+}
+
+% Set the title format
+\setlength{\droptitle}{-5em} % Adjust the vertical space above the title
+
+% Trademark
+\newcommand{\textrademark}{\textsuperscript{\texttrademark}}
+
+% Better headers
+\usepackage{fancyhdr}
+\usepackage{lipsum}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyfoot[L]{Raphaël Ribes} % Footer left
+\fancyfoot[C]{}              % Footer center
+\fancyfoot[R]{\thepage/\pageref{LastPage}}      % Footer right
+
+\renewcommand{\headrulewidth}{0.4pt} % Thin line under header
+\renewcommand{\footrulewidth}{0.4pt} % Line above the footer
+\geometry{
+    bottom=2cm,
+    footskip=1cm
+}
+% Make the footer smaller
+
+% Set default paragraph indentation
+\setlength{\parindent}{2em}
+
+% Table of contents
+\renewcommand{\contentsname}{Table of Contents}
+
+
+% Document
+\begin{document}
+
+    \onehalfspace
+
+    \begin{titlepage}
+        \begin{center}
+            \includegraphics[height=3cm]{images/logo_UM}\hspace{0.2\textwidth}
+            \includegraphics[height=3cm]{images/logo_fds_rond}\hspace{0.2\textwidth}
+            \includegraphics[height=3cm]{images/Logo_Bioinfo}
+
+            {\Huge Master Bioinformatique\\[1cm]}
+
+            {\large HAU805I -- Stage}\\[0.7cm]
+
+            \vspace{3.5cm}
+
+            % Title with bars
+            \hrulefill\\[0.4cm]
+            {\fontsize{18}{22}\textbf{Effet du génome de référence sur la qualité du mapping et sur l’estimation de l’hétérozygotie résiduelle}}\\[0.4cm]
+            \hrulefill
+        \end{center}
+
+        \vfill
+        \noindent
+        \begin{minipage}{0.4\textwidth}
+          \begin{flushleft} \large
+            \emph{Auteur:}\\
+                Raphaël \textsc{Ribes}\\
+          \end{flushleft}
+        \end{minipage}
+        \begin{minipage}{0.5\textwidth}
+          \begin{flushright} \large
+            \emph{Encadrante:} \\
+                Laurène \textsc{Gay}\\
+            \emph{Co-encadrants:} \\
+                Gautier \textsc{Sarah} \\
+                Nathalie \textsc{Chantret}
+          \end{flushright}
+        \end{minipage}
+    \end{titlepage}
+
+% Define the page style for the first two pages
+    \fancypagestyle{firstpagestyle}{
+        \fancyhf{} % Clear all headers and footers
+        \renewcommand{\headrulewidth}{0pt} % Remove header line
+        \renewcommand{\footrulewidth}{0pt} % Remove footer line
+    }
+
+% Apply the custom style to the first page
+    \thispagestyle{firstpagestyle}
+
+% Reset and start page numbering from the second page
+    \newpage
+
+    \tableofcontents
+    \thispagestyle{firstpagestyle}
+
+    \newpage
+    \setcounter{page}{1} % Start numbering from 1
+
+    \section{Introduction}\label{sec:introduction}
+    %\input{sections/introduction}
+
+
+\end{document}

@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage[margin=1.5cm, top=2cm]{geometry}
+
+
+\begin{document}
+
+    La taille efficace (Ne) d'une population est une mesure du nombre d'individus participant génétiquement à cette population, estimée par la méthode du déséquilibre de liaison.
+    Elle permet d'évaluer si suffisamment d'adultes reproducteurs assurent la viabilité de la population, étant cruciale pour les petites populations.
+
+    \section{Taux d’hétérozygotie}
+
+    Le taux d’hétérozygotie pour chaque locus correspond à la fréquence des génotypes hétérozygotes observés dans un échantillon.
+
+    \begin{gather*}
+        H = \frac{n_{\text{hétérozygote}}}{N}\\
+        \hat{H} = \sum \frac{\hat{H}_i}{n_{\text{locus}}}\\
+    \end{gather*}
+    Pour un locus : \(\hat{H} = 1 - \sum \hat{p}_i^2\) avec \(p_i\) la probabilité d'un allèle \(i\) à ce locus.
+
+    \noindent Pour l'ensemble des locus : moyenne de \(\hat{H}\) à chaque locus.
+    Meilleur critère pour la variabilité génétique.
+
+    \noindent Si la population est à l’équilibre de Hardy-Weinberg, le taux d’hétérozygotie = fréquence des hétérozygotes.
+
+    \noindent Ce taux d'hétérozygotie évolue tel que :
+    \[
+        \hat{H}_{t+1} = \hat{H}_t\left(1 - \frac{1}{2N_e}\right) \text{ généralisée } \hat{H}_t = \left(1 - \frac{1}{2N_e}\right)^t \hat{H}_0
+    \]
+
+    \subsection{Hifiasm}
+
+\end{document}
