@@ -1,7 +1,6 @@
-% Preamble
-\documentclass[leqno]{article}[11pt]
+\documentclass[leqno,11pt]{article}
 
-% bibliography
+% Bibliography
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
@@ -15,14 +14,14 @@
 \setlength{\emergencystretch}{3em}
 \usepackage{subcaption} % For subfigure environment
 
-% Disable Hyphenation Globally
+% Disable Hyphenation Globally (uncomment if needed)
 % \hyphenpenalty=10000
 % \exhyphenpenalty=10000
 
 \newcommand{\adjustedTotalPages}{\number\numexpr\pageref{LastPage}-1\relax}
 
 % Packages
-\usepackage{tikz}
+\usepackage{tikz,lipsum,lmodern}
 \usetikzlibrary{decorations.pathreplacing}
 \usepackage{textcomp}
 \usepackage{amsmath}
@@ -30,7 +29,6 @@
 \usepackage{indentfirst}
 \usepackage{ragged2e}
 \usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
 \usepackage{titlesec}
 \usepackage{tocloft}
 \usepackage{graphicx}
@@ -47,6 +45,9 @@
 \usepackage{tabularx}
 \usepackage{titling}
 \usepackage{wrapfig} % For wrapfigure environment
+\usepackage[most]{tcolorbox}
+\usepackage{amsthm} % For theorem definitions
+\usepackage[hidelinks]{hyperref} % Load hyperref last
 
 % Define colors for Rust syntax highlighting
 \definecolor{rust_keyword}{RGB}{197, 66, 60} % Red for keywords
@@ -80,8 +81,8 @@
     xrightmargin=10pt
 }
 
-\lstset{
-    language=Python,
+\lstdefinelanguage{Python}{
+    sensitive=true,
     basicstyle=\ttfamily\small,
     keywordstyle=\color{blue},
     stringstyle=\color{red},
@@ -100,6 +101,22 @@
     % Reduce spacing in code blocks
 }
 
+\lstdefinelanguage{yaml}{
+    sensitive=true,
+    basicstyle=\small\ttfamily,
+    keywordstyle=\color{blue},
+    stringstyle=\color{red},
+    commentstyle=\color{olive},
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    breakatwhitespace=true,
+    tabsize=2,
+    showstringspaces=false,
+    frame=single,
+    captionpos=b,
+    backgroundcolor=\color{gray!10},
+}
+
 % Set the title format
 \setlength{\droptitle}{-5em} % Adjust the vertical space above the title
 
@@ -108,7 +125,6 @@
 
 % Better headers
 \usepackage{fancyhdr}
-\usepackage{lipsum}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\nouppercase{\leftmark}}
@@ -130,7 +146,6 @@
 % Table of contents
 \renewcommand{\contentsname}{Table of Contents}
 
-
 % Document
 \begin{document}
 
@@ -150,7 +165,7 @@
 
             % Title with bars
             \hrulefill\\[0.4cm]
-            {\fontsize{18}{22}\textbf{Effet du génome de référence sur la qualité du mapping et sur l’estimation de l’hétérozygotie résiduelle}}\\[0.4cm]
+            {\fontsize{18}{22}\textbf{Effet du génome de référence sur la qualité du mapping et sur l’estimation de l’hétérozygotie résiduelle chez \textit{Medicago truncatula}}}\\[0.4cm]
             \hrulefill
         \end{center}
 
@@ -197,11 +212,11 @@
     \newpage
     \setcounter{page}{1} % Start numbering from 1
 
-    \section{Introduction}\label{sec:introduction}
     \input{sections/introduction}
 
     \newpage
     \section{Matériel et Méthodes}\label{sec:materiel-et-methodes}
+    \input{sections/matetmet}
 
     \newpage
     \section{Résultats}\label{sec:resultats}
