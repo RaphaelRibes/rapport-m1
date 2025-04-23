@@ -1,0 +1,69 @@
+\subsection{Assemblage de long reads}\label{subsec:pipelineasm4pg}
+Le pipeline \textit{Asm4pg} est un workflow automatisé et reproductible conçu pour l'assemblage de génomes, spécifiquement adapté aux applications pangénomiques utilisant des données PacBio HiFi.
+Il utilise Snakemake pour gérer efficacement le processus d'assemblage et génère un rapport HTML détaillant les statistiques clés de l'assemblage.
+Ce dernier est configuré avec un fichier de configuration YAML décrivant les paramètres d'assemblage.\\
+
+\noindent En voici un exemple avec la population 1 (\autoref{lst:masterconfig}) :
+
+\begin{lstlisting}[
+    label={lst:masterconfig},
+    language=yaml,
+    basicstyle=\fontsize{9pt}{12pt}\ttfamily]
+samples:
+    population_1 :
+        reads: sequencing/pop1/pop1.bam
+        busco_lineage: fabales_od10
+        run_purge_dups: true
+        run_ragtag: true
+        run_quast: true
+        reference_genome: ref/Mtruncatula.fasta.gz
+
+output_dir_pdw: /home/raphael/
+
+container_registry: "docker://registry.forgemia.inra.fr/asm4pg/genomasm4pg"
+output_dir: "results/"
+\end{lstlisting}
+\captionof{lstlisting}{Exemple de fichier de configuration YAML pour le pipeline \textit{Asm4pg}.}
+Voici une rapide description des paramètres :
+\begin{itemize}
+    \item \texttt{busco\_lineage}: pour évaluer la qualité de l'assemblage.
+    \texttt{fabales\_od10} correspond à la lignée de référence BUSCO pour les \textit{Fabales} qui est l'ordre de \textit{M. truncatula}.
+    \item \texttt{purge\_dups}: pour supprimer les haplotigs et les chevauchements de contigs.
+    \item \texttt{ragtag}: pour la génération d'un \textit{scaffold}
+    \item \texttt{QUAST}: pour les statistiques d'assemblage du génome
+\end{itemize}
+
+\begin{wrapfigure}{r}{0.3\textwidth}
+    \centering
+    \vspace{-4em}
+    \includesvg[width=0.29\textwidth]{images/asm4pg_input}
+    \captionsetup{justification=centering}
+    \caption{Traitement des données d'entrée.}
+    \label{fig:asm4pg_input}
+\end{wrapfigure}
+\vspace{1em}
+
+\noindent\textit{Asm4pg} prend en entrée des fichiers au format \texttt{FASTA}, \texttt{FASTQ} ou \texttt{BAM} contenant des lectures de séquençage PacBio HiFi.
+Il va homogénéiser les fichiers d'entrée en un fichier \texttt{FASTA} compressé contenant les lectures de séquençage.
+Il est à noter qu'il n'y a pas d'étape de vérification préliminaire de la validité des fichiers d'entrée.
+En cas de fichier corrompu, le pipeline échouera à l'étape d'après.
+Étant donné que dans l'UE HAU803I, j'ai développé une API pour traiter des fichiers \texttt{FASTA} et \texttt{FASTQ}, je l'intègre dans le pipeline.
+Cette dernière en revanche, ne sait pas traiter les fichiers compressés \texttt{.gz} ainsi que les fichiers \texttt{BAM}.\\
+
+\noindent La seconde étape du pipeline consiste à assembler le génome.
+\begin{wrapfigure}{l}{0.33\textwidth}
+    \centering
+    \includesvg[width=0.28\textwidth]{images/asm4pg_genome_assembly}
+    \captionsetup{justification=centering}
+    \caption{Assemblage du génome.}
+    \label{fig:asm4pg_asembly}
+    \justifying
+\end{wrapfigure}
+
+Cette étape est réalisée par le logiciel \textit{hifiasm} qui est algorithme d'assemblage de novo conçu spécifiquement pour exploiter les lectures longues de haute fidélité\cite{cheng_haplotype-resolved_2021}.
+Cet algorithme est conçu pour retenir l'information haplotype
+Il commence par réaliser une correction d'erreurs sur les lectures HiFi, préservant les variants hétérozygotes informatifs.
+Il effectue en suite un alignement de chevauchement entre toutes les lectures pour construire ensuite un graphe de chaînes (\textit{string graph}).
+Chaque nœud représente une lecture orientée et chaque arête représente un chevauchement cohérent entre deux lectures.
+Il représente les paires d'allèles hétérozygotes sous forme de "bulles" dans le graphe avec pour but de conserver la continuité de tous les haplotypes, et non pas seulement d'un seul.
+
