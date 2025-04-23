@@ -1,0 +1,38 @@
+
+\textit{Medicago truncatula} Gaertn., constitue aujourd'hui un modèle de référence de la famille des \textit{Fabaceae} (Légumineuses) grâce à son génome diploïde relativement compact d'environ 450 Mb\cite{Siol2007}.
+Originaire du bassin méditerranéen s'est également répandue dans d'autres régions, telles que l'Australie, où elle est utilisée comme plante fourragère.
+Elle est aussi utilisée comme engrais vert grâce à sa symbiose avec des bactéries du genre \textit{Rhizobium} fixatrices d’azote atmosphérique.
+Adaptée aux milieux ouverts, elle est considérée comme une espèce pionnière, c'est-à-dire qu'elle fait partie des premières formes de vie qui colonisent ou recolonisent un espace écologique.
+Elle est en revanche peu résistante à la concurrence végétale, ce qui entraîne la formation de populations souvent éphémères.
+
+\noindent Avec un taux d’autofécondation situé entre 0,9 et 1, \textit{M. truncatula} est considérée comme autogame.
+Autrement dit que plus de 90\% des graines produites proviennent de la fécondation des ovules par le pollen de la même plante.
+Cette autofécondation a pour effet direct de diminuer la proportion d'hétérozygotes dans la population.
+Malgré son mode de reproduction, \textit{M. truncatula} présente néanmoins une certaine hétérozygotie.
+Cette dernière est la résultante d'une allogamie ponctuelle, c'est pour celà qu'elle est appelée hétérozygotie résiduelle.\\
+
+Pour mieux comprendre l'impact de cette autofécondation sur la diversité génétique, nous allons nous intéresser au modèle de Wright-Fisher.
+On considère une population d'individus hermaphrodites de taille constante $N$ avec les allènes A de fréquence $p$ et a de fréquence $q$ où $q=1-p$.
+La fraction de descendants de cette population issus d'autofécondation est noté $s$ et $1-s$ pour l'allofécondation.
+Le modèle de Wright-Fisher admet que les générations sont non chevauchantes et que les allèles A et a sont pris au hasard dans la population.
+Il assume aussi que chaque individu participe à la piscine génétique de manière égale.
+En donnant autant de restrictions à ce modèle, il permet de décrire comment la fréquence allélique, en particulier dans des petites populations, fluctue d'une génération à l'autre par chance.
+Le but est de définir une taille de population efficace $N_e$ qui permettrait d'établir un même niveau de dérive génétique que dans une population de taille $N$.
+Contrairement au consensus sur la taille de la population, la taille efficace prend en compte un sexe ratio inégal et une taille variable.
+
+\noindent Due à une présence d'autofécondation, on introduit le paramètre $F_{is}$ représentant le déficit d'hétérozygotie comparée à une population entièrement allofécondante.
+Ce paramètre prend pour valeur à l'équilibre $F_{is} = \frac{s}{2-s}$ et permet d'exprimer $N_e$ tel que $N_e=\frac{N}{1+F_{is}}$.
+Étant donné que $0 \leq s \leq 1$ alors $0 \leq F_{is} \leq 1$ et donc $\frac{N}{2} \leq N_e \leq N$.
+En effet, dans une population complètement autogame ($s=1$), la population effective est réduite de moitié par rapport une population complètement allogame ($s=0$).
+Cette réduction de la taille efficace est signe d'une perte de diversité génétique et ainsi d'une dérive génétique plus importante.\\
+
+On comprend désormais qu'un fort taux d'autofécondation entraîne baisse de la taille efficace de la population qui décrit donc une perte de diversité génétique.
+Cette perte de diversité génétique se traduit par une forte diminution de l'hétérozygotie.
+Pour mesurer le taux d'hétérozygotie, on va mapper de séquences de type \textit{short read} de cet individu sur un génome de référence.
+Le problème est que le génome de référence de \textit{M. truncatula} est basé sur un génotype Australien \textit{A17} et que les populations séquences proviennent de la région Méditerranéenne.
+Les résultats de mapping sur \textit{A17} montre une forte hétérogénéité en termes de profondeur, ce qui peut avoir un impact sur l’estimation de l’hétérozygotie résiduelle.
+Cette hétérogénéité peut être due à des régions mal assemblées dans la référence ou à de fortes différences génomiques entre A17 et les populations étudiées.\\
+
+Dans un premier temps, nous allons assembler un génome de référence pour chacune des huit populations étudiées pour ensuite estimer le taux d’hétérozygotie résiduelle.
+On pourra alors étudier l’impact du choix du génome de référence dans la détection d’hétérozygotie résiduelle en réalisant des analyses sur les variations des taux d’hétérozygotie au niveau génomique et entre populations.
+Enfin, on comparera ces huit génomes entre eux et avec la référence A17.
