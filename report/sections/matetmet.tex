@@ -1,9 +1,11 @@
+\subsection{Cluster de calcul}\label{subsec:cluster}
+
 \subsection{Assemblage de long reads}\label{subsec:pipelineasm4pg}
 Le pipeline \textit{Asm4pg} est un workflow automatisé et reproductible conçu pour l'assemblage de génomes, spécifiquement adapté aux applications pangénomiques utilisant des données PacBio HiFi.
 Il utilise Snakemake pour gérer efficacement le processus d'assemblage et génère un rapport HTML détaillant les statistiques clés de l'assemblage.
 
 \subsubsection{Paramétrage du pipeline}
-\noindent Voici un exemple de fcihier de configuration YAML décrivant les paramètres d'assemblage pour la population 1 (\autoref{lst:masterconfig}) :
+\noindent Voici un exemple de fichier de configuration YAML décrivant les paramètres d'assemblage pour la population 1 (\autoref{lst:masterconfig}) :
 
 \begin{lstlisting}[
     label={lst:masterconfig},
@@ -33,40 +35,40 @@ Voici une rapide description des paramètres :
     \item \texttt{QUAST}: pour les statistiques d'assemblage du génome
 \end{itemize}
 
-\subsubsection{Pipeline d'assemblage}
-\vspace{0.4cm}
+\subsubsection{Pipeline d'assemblage de longs reads}
 \noindent
-\begin{minipage}[c]{0.67\textwidth}
+\begin{minipage}[c]{0.55\textwidth}
+    \vspace{-2em}
     \noindent \textit{Asm4pg} prend en entrée des fichiers au format \texttt{FASTA}, \texttt{FASTQ} ou \texttt{BAM} contenant des lectures de séquençage PacBio HiFi.
     Il va homogénéiser les fichiers d'entrée en un fichier \texttt{FASTA} compressé contenant les lectures de séquençage.
-    Il est à noter qu'un contrôle de la qualité des data brute est réalisée avec \texttt{fastqc} et \texttt{longQC} avant de procéder aux prochaines étapes.\\
+    Il est à noter qu'un contrôle de la qualité des data brute est réalisée avec \texttt{fastqc} et \texttt{longQC} avant de procéder aux prochaines étapes.
+
+    \noindent La seconde étape consiste à assembler le génome (\autoref{fig:asm4pg_asembly}).
 \end{minipage}\hfill
-\begin{minipage}[c]{0.33\textwidth}
+\begin{minipage}[c]{0.45\textwidth}
     \centering
-    \vspace{-3em}
-    \includesvg[width=\textwidth]{images/asm4pg_input}
-    \captionsetup{justification=centering}
-    \caption{Traitement des données d'entrée.}
+    \vspace{-3.5em}
+    \includesvg[width=0.75\textwidth]{images/asm4pg_input}
+    \captionof{figure}{Traitement des données d'entrée\cite{genomasm4pg}.}
     \label{fig:asm4pg_input}
 \end{minipage}
-\vspace{0.3cm}
+\vspace{-3em}
 
 
-\noindent La seconde étape du pipeline consiste à assembler le génome.
-
-\vspace{0.4cm}
 \noindent
 \begin{minipage}[c]{0.48\textwidth}
     \centering
+    \vspace{1.5em}
     \includesvg[width=0.5\textwidth]{images/asm4pg_genome_assembly}
     \captionsetup{justification=centering}
-    \caption{Assemblage du génome.}
+    \vspace{-0.5em}
+    \captionof{figure}{Assemblage du génome\cite{genomasm4pg}.}
     \label{fig:asm4pg_asembly}
     \justifying
 \end{minipage}\hfill
 \begin{minipage}[c]{0.48\textwidth}
-    \vspace{-5em}
-    Cette étape est réalisée par le logiciel \textit{hifiasm}\cite{cheng_haplotype-resolved_2021, kronenberg_extended_2021, cheng_scalable_2024} qui est algorithme d'assemblage de novo conçu spécifiquement pour exploiter les lectures longues de haute fidélité\cite{cheng_haplotype-resolved_2021}.
+    \vspace{2em}
+    Cette étape est réalisée par le logiciel \texttt{hifiasm}\cite{cheng_haplotype-resolved_2021, kronenberg_extended_2021, cheng_scalable_2024} qui est algorithme d'assemblage de novo conçu spécifiquement pour exploiter les lectures longues de haute fidélité\cite{cheng_haplotype-resolved_2021}.
     Cet algorithme est conçu pour retenir l'information haplotype
     Il commence par réaliser une correction d'erreurs sur les lectures HiFi, préservant les variants hétérozygotes informatifs.
     Le fichier \texttt{GFA} de sortie est converti en un fichier \texttt{FASTA} contenant les contigs assemblés.
@@ -74,21 +76,85 @@ Voici une rapide description des paramètres :
     Il faut noter que la purge des duplications d'haplotig peut introduire des assemblages erronés.
     Il faudra donc comparer les méthode sans et avec purge.
 \end{minipage}
-\vspace{0.3cm}
+\vspace{1em}
 
 
 \begin{wrapfigure}{r}{0.5\textwidth}
     \centering
-    \vspace{-3.5em}
+    \vspace{-2.5em}
     \includegraphics[width=0.4\textwidth]{images/Cropped Accurate HiFi string graph combining PacBio HiFi and ONT ultra-long reads}
-    \caption{Réalisation des assemblages de \textit{hifiasm} à partir des graphes de chaînes et de lecture ultra-longue\cite{cheng_scalable_2024}.}
+    \captionsetup{justification=centering}
+    \vspace{-0.5em}
+    \caption{Assemblages de \texttt{hifiasm} à partir des graphes de chaînes et de lecture ultra-longue\cite{cheng_scalable_2024}.}
     \label{fig:cropped-accurate-hifi-string-graph-combining-pacbio-hifi-and-ont-ultra-long-reads}
 \end{wrapfigure}
-
-L'algorithme \textit{hifiasm} effectue en suite un alignement de chevauchement entre toutes les lectures pour construire ensuite un graphe de chaînes (\autoref{fig:cropped-accurate-hifi-string-graph-combining-pacbio-hifi-and-ont-ultra-long-reads}-a).
+L'algorithme \texttt{hifiasm} effectue en suite un alignement de chevauchement entre toutes les lectures pour construire ensuite un graphe de chaînes (\autoref{fig:cropped-accurate-hifi-string-graph-combining-pacbio-hifi-and-ont-ultra-long-reads}-a).
 Chaque nœud représente une lecture orientée et chaque arête représente un chevauchement cohérent entre deux lectures.
 Il représente les paires d'allèles hétérozygotes sous forme de "bulles" dans le graphe avec pour but de conserver la continuité de tous les haplotypes, et non pas seulement d'un seul.
 Dans notre cas, nous allons utiliser l'intégration de lecture ultra-longue pour arriver à des assemblages plus continus et potentiellement télomère-à-télomère.
 Pour ce faire, \texttt{hifisam} construit un deuxième graphe à partir de ces lectures ultra-longues (\autoref{fig:cropped-accurate-hifi-string-graph-combining-pacbio-hifi-and-ont-ultra-long-reads}-b) pour ensuite le fusionner avec le graphe de chaînes (\autoref{fig:cropped-accurate-hifi-string-graph-combining-pacbio-hifi-and-ont-ultra-long-reads}-c).
-Cette approche à double graphe aide à résoudre les régions répétitives longues et les centromères\cite{cheng_scalable_2024}.
+Cette approche à double graphe aide à résoudre les régions répétitives longues et les centromères\cite{cheng_scalable_2024}.\\
 
+\vspace{-1em}
+\begin{minipage}[c]{0.48\textwidth}
+    \centering
+    \includesvg{images/asm4pg_quast}
+    \captionof{figure}{Statistiques d'assemblage\cite{genomasm4pg}.}
+    \label{fig:asm4pg_quast}
+    \justifying
+\end{minipage}\hfill
+\begin{minipage}[c]{0.48\textwidth}
+    \vspace{0em}
+    On va aussi utiliser \texttt{QUAST} (\autoref{fig:asm4pg_quast}), acronyme de \textit{QUality ASsessment Tool} qui permet d'évaluer les assemblages de génomes/métagénomes.
+    Il prend en entrée le fichier de sortie de \texttt{hifiasm} et l'assemblage final pour fournir des statistiques d'assemblage, telles que la taille du génome, le nombre de contigs, la longueur N50, la couverture et la possible présence de gènes.
+    Cette étape est essentielle pour évaluer la qualité de l'assemblage et le comparer à d'autres assemblages dans les prochaines étapes du stage.
+\end{minipage}
+\vspace{1em}
+
+\vspace{1em}
+\begin{minipage}[c]{0.48\textwidth}
+    Le logiciel \texttt{ragtag}\cite{Alonge2022} est utilisé pour générer un \textit{scaffold} à partir de l'assemblage de \texttt{hifiasm} et de l'assemblage de référence.
+    Il va identifier et corriger les mauvais assemblages potentiels en utilisant l'assemblage de référence comme guide.
+    Ensuite, il va ordonner et à orienter les séquences et combler les lacunes en y plançant des "N" pour représenter les régions manquantes.
+    Vient l'étape de réparation où \texttt{ragtag} va remplacer les étendue de "N" en reliant les contigs entre eux ou bien en les remplaçant par des séquences de l'assemblage de référence.
+    Enfin, il résout les conflits d'assemblage.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.48\textwidth}
+    \centering
+    \includesvg{images/asm4pg_ragtag}
+    \captionof{figure}{Création de \textit{scaffold} avec \textit{ragtag}\cite{genomasm4pg}.}
+    \label{fig:asm4pg_ragtag}
+    \justifying
+\end{minipage}
+\vfill
+
+\noindent Vient enfin la phase de contrôle qualité de l'assemblage (\autoref{fig:asm4pg_quality_control}) qui aboutit à la génération d'un rapport \texttt{HTML}.
+\vspace{-1em}
+\begin{figure}[H]
+    \centering
+    \includesvg{images/asm4pg_quality_control}
+    \captionof{figure}{Contrôle de qualité de l'assemblage\cite{genomasm4pg}.}
+    \label{fig:asm4pg_quality_control}
+\end{figure}
+\newpage
+
+\noindent Voici un rapide récapitulatif des fonctions de chaque outil :
+\begin{itemize}
+    \item \texttt{BUSCO}\cite{Manni2021} : évalue l'exhaustivité de l'assemblage du génome en le comparant à un ensemble d'orthologues.
+    \item \texttt{genometools}\cite{Gremme2013} : permet de réaliser des statistiques sur l'assemblage, complémentaires à celles de \texttt{QUAST}.
+    \item \texttt{telomere identification} : comme son nom l'indique, il permet d'identifier les télomères dans l'assemblage.
+    \item \texttt{LTR finder}\cite{Xu2007} et \texttt{LTR retriever}\cite{Ou2018} : trouve et identifie les rétrotransposons de longues régions terminales répétées
+    \item \texttt{jellyfish}\cite{Marcais2011} : compte les k-mers dans l'assemblage.
+    \item \texttt{KAT}\cite{Mapleson2017} : suite d'outils qui analysent le génome en utilisant le nombre de kmer de \texttt{jellyfish}.
+    \item \texttt{genomescope}\cite{Vurture2017} : permet d'estimer rapidement les caractéristiques générales d'un génome.
+    \item \texttt{Meryl}\cite{Rhie2020} : ça à l'air d'être comme \texttt{jellyfish}.
+    \item \texttt{Merqury}\cite{MerquryGitHub} : comme \texttt{KAT} mais basé sur le nombre de kmer de \texttt{Meryl}.
+\end{itemize}
+\vspace{1em}
+
+\noindent Au final, on retrouve donc le génome assemblé et un rapport \texttt{HTML} contenant les statistiques d'assemblage.
+
+
+\subsection{Appel de variants}\label{subsec:appel-de-variants}
+
+\subsection{Comparaison des génomes}\label{subsec:comparaison-des-genomes}
