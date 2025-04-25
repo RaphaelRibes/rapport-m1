@@ -3,6 +3,20 @@
 # Script to compile LaTeX document with bibliography handling
 # Usage: ./compile_tex.sh filename.tex
 
+# Create a cleanup function
+cleanup0() {
+  rm -rf "./svg-inkscape"
+  rm -rf "$OUTDIR"
+}
+
+cleanup1 () {
+  cleanup0
+  # shellcheck disable=SC2224
+  mv "$OUTDIR/$BASENAME.log"
+  cleanup0
+  exit 1
+}
+
 # Check if the input filename is provided
 if [ "$#" -ne 1 ]; then
     echo "Usage: $0 filename.tex"
@@ -29,28 +43,32 @@ mkdir -p "$OUTDIR"
 pdflatex --shell-escape -interaction=nonstopmode -output-directory="$OUTDIR" "$TEXFILE"
 if [ $? -ne 0 ]; then
     echo "Error: pdflatex failed on the first pass."
-    exit 1
+    cleanup1
+
 fi
 
 # Step 2: Run biber (process bibliography)
 biber "$OUTDIR/$BASENAME"
 if [ $? -ne 0 ]; then
     echo "Error: biber failed to process the bibliography."
-    exit 1
+    cleanup1
+
 fi
 
 # Step 3: Run pdflatex (second pass to include bibliography)
 pdflatex --shell-escape -interaction=nonstopmode -output-directory="$OUTDIR" "$TEXFILE"
 if [ $? -ne 0 ]; then
     echo "Error: pdflatex failed on the second pass."
-    exit 1
+    cleanup1
+
 fi
 
 # Step 4: Run pdflatex (third pass to resolve cross-references)
 pdflatex --shell-escape -interaction=nonstopmode -output-directory="$OUTDIR" "$TEXFILE"
 if [ $? -ne 0 ]; then
     echo "Error: pdflatex failed on the third pass."
-    exit 1
+    cleanup1
+
 fi
 
 # Step 5: Move the generated PDF to the main directory
@@ -61,8 +79,7 @@ if [ $? -ne 0 ]; then
 fi
 
 # Clean up auxiliary files
-rm -rf "./svg-inkscape"
-rm -rf "$OUTDIR"
+cleanup0
 
 # Step 6: Open the generated PDF automatically
 xdg-open "$BASENAME.pdf" &
