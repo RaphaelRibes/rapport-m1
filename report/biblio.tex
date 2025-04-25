@@ -4,6 +4,8 @@
 \usepackage[margin=1.5cm, top=2cm]{geometry}
 
 \usepackage[style=numeric, sorting=none, backend=biber, url=true]{biblatex}
+\usepackage{hyperref}
+\usepackage{hyperref}
 \addbibresource{sources.bib}
 
 
@@ -38,7 +40,27 @@
         \hat{H}_{t+1} = \hat{H}_t\left(1 - \frac{1}{2N_e}\right) \text{ généralisée } \hat{H}_t = \left(1 - \frac{1}{2N_e}\right)^t \hat{H}_0
     \]
 
-    \subsection{Hifiasm}
+    \subsection*{N50\cite{N50Wiki}}
+N50 statistic defines assembly quality in terms of \href{https://en.wiktionary.org/wiki/contiguity}{contiguity}. Given a set of contigs, the \textit{N50}
+ is defined as the sequence length of the shortest contig at 50\% of the
+total assembly length. It can be thought of as the point of half of the
+mass of the distribution; the number of \href{https://en.wikipedia.org/wiki/Nucleotide}{bases} from all contigs longer than the \textit{N50} will be close to the number of bases from all contigs shorter than the \textit{N50}.
+ For example, consider 9 contigs with the lengths 2,3,4,5,6,7,8,9, and
+10; their sum is 54, half of the sum is 27, and the size of the genome
+also happens to be 54. Then, 50\% of this assembly would be 10 + 9 + 8 =
+27 (half the length of the sequence). Thus the N50=8, which is the size
+of the contig which, along with the larger contigs, contain half of
+sequence of a particular genome. Note: When comparing N50 values from
+different assemblies, the assembly sizes must be the same size in order
+for N50 to be meaningful.
+
+
+N50 can be described as a weighted median statistic such that 50\%
+ of the entire assembly is contained in contigs or scaffolds equal to or
+ larger than this value.
+
+
+
 
     \newpage
     \addcontentsline{toc}{section}{References}
