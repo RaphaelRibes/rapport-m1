@@ -47,8 +47,9 @@ Voici une rapide description des paramètres :
 \end{minipage}\hfill
 \begin{minipage}[c]{0.45\textwidth}
     \centering
-    \vspace{-3.5em}
+    \vspace{-4.5em}
     \includesvg[width=0.75\textwidth]{images/asm4pg_input}
+    \vspace{-1em}
     \captionof{figure}{Traitement des données d'entrée\cite{genomasm4pg}.}
     \label{fig:asm4pg_input}
 \end{minipage}
@@ -58,36 +59,36 @@ Voici une rapide description des paramètres :
 \noindent
 \begin{minipage}[c]{0.48\textwidth}
     \centering
-    \vspace{1.5em}
-    \includesvg[width=0.5\textwidth]{images/asm4pg_genome_assembly}
+    \vspace{0em}
+    \includesvg[width=0.45\textwidth]{images/asm4pg_genome_assembly}
     \captionsetup{justification=centering}
-    \vspace{-0.5em}
     \captionof{figure}{Assemblage du génome\cite{genomasm4pg}.}
     \label{fig:asm4pg_asembly}
     \justifying
 \end{minipage}\hfill
 \begin{minipage}[c]{0.48\textwidth}
-    \vspace{2em}
+    \vspace{4em}
     Cette étape est réalisée par le logiciel \texttt{hifiasm}\cite{cheng_haplotype-resolved_2021, kronenberg_extended_2021, cheng_scalable_2024} qui est algorithme d'assemblage de novo conçu spécifiquement pour exploiter les lectures longues de haute fidélité\cite{cheng_haplotype-resolved_2021}.
     Cet algorithme est conçu pour retenir l'information haplotype
     Il commence par réaliser une correction d'erreurs sur les lectures HiFi, préservant les variants hétérozygotes informatifs.
     Le fichier \texttt{GFA} de sortie est converti en un fichier \texttt{FASTA} contenant les contigs assemblés.
-    On utilisera \texttt{purge\_dups} purger les haplotigs et les chevauchements dans un assemblage en fonction de la profondeur de lecture.
-    Il faut noter que la purge des duplications d'haplotig peut introduire des assemblages erronés.
-    Il faudra donc comparer les méthode sans et avec purge.
+    On utilisera pas \texttt{purge\_dups} pour purger les haplotigs et les chevauchements dans un assemblage en fonction de la profondeur de lecture.
+    En effet ces méthodes de purges sur des génomes très homozygotes comme \textit{M. truncatula} peuvent créer des haplotypes de taille très différente.
+    Il gardera préférablement les contigs plus longs, dans le cas de génome homozygote, souvent des contigs chimériques.
 \end{minipage}
 \vspace{1em}
 
 
 \begin{wrapfigure}{r}{0.5\textwidth}
     \centering
-    \vspace{-2.5em}
+    \vspace{2em}
     \includegraphics[width=0.4\textwidth]{images/Cropped Accurate HiFi string graph combining PacBio HiFi and ONT ultra-long reads}
     \captionsetup{justification=centering}
     \vspace{-0.5em}
     \caption{Assemblages de \texttt{hifiasm} à partir des graphes de chaînes et de lecture ultra-longue\cite{cheng_scalable_2024}.}
     \label{fig:cropped-accurate-hifi-string-graph-combining-pacbio-hifi-and-ont-ultra-long-reads}
 \end{wrapfigure}
+\vspace{-3em}
 L'algorithme \texttt{hifiasm} effectue en suite un alignement de chevauchement entre toutes les lectures pour construire ensuite un graphe de chaînes (\autoref{fig:cropped-accurate-hifi-string-graph-combining-pacbio-hifi-and-ont-ultra-long-reads}-a).
 Chaque nœud représente une lecture orientée et chaque arête représente un chevauchement cohérent entre deux lectures.
 Il représente les paires d'allèles hétérozygotes sous forme de "bulles" dans le graphe avec pour but de conserver la continuité de tous les haplotypes, et non pas seulement d'un seul.
@@ -147,8 +148,8 @@ Cette approche à double graphe aide à résoudre les régions répétitives lon
     \item \texttt{jellyfish}\cite{Marcais2011} : compte les k-mers dans l'assemblage.
     \item \texttt{KAT}\cite{Mapleson2017} : suite d'outils qui analysent le génome en utilisant le nombre de kmer de \texttt{jellyfish}.
     \item \texttt{genomescope}\cite{Vurture2017} : permet d'estimer rapidement les caractéristiques générales d'un génome.
-    \item \texttt{Meryl}\cite{Rhie2020} : ça à l'air d'être comme \texttt{jellyfish}.
-    \item \texttt{Merqury}\cite{MerquryGitHub} : comme \texttt{KAT} mais basé sur le nombre de kmer de \texttt{Meryl}.
+    \item \texttt{Meryl}\cite{Rhie2020} : ressemble à \texttt{jellyfish}.
+    \item \texttt{Merqury}\cite{Rhie2020} : ressemble à \texttt{KAT} mais basé sur le nombre de kmer de \texttt{Meryl} et de détecter si les contigs sont spécifiques d'un parent.
 \end{itemize}
 \vspace{1em}
 
