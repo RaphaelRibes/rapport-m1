@@ -49,11 +49,11 @@ Voici une rapide description des paramètres :
     \centering
     \vspace{-4.5em}
     \includesvg[width=0.75\textwidth]{images/asm4pg_input}
-    \vspace{-1em}
+    \vspace{-0.5em}
     \captionof{figure}{Traitement des données d'entrée\cite{genomasm4pg}.}
     \label{fig:asm4pg_input}
 \end{minipage}
-\vspace{-3em}
+\vspace{-3.5em}
 
 
 \noindent
@@ -155,7 +155,9 @@ Cette approche à double graphe aide à résoudre les régions répétitives lon
 
 \noindent Au final, on retrouve donc le génome assemblé et un rapport \texttt{HTML} contenant les statistiques d'assemblage.
 
-
 \subsection{Appel de variants}\label{subsec:appel-de-variants}
+Le logiciel que l'on va utiliser pour l'appel de variants est \textit{Genome Analysis Toolkit} (\texttt{GATK}).
+C'est un ensemble d'outils logiciels conçu pour l'analyse de données de séquençage à haut débit, développé par le groupe Data Science et Data Engineering du Broad Institute.
+Son but est de simplifier le défi de la gestion des données en séparant les modèles d'accès aux données des algorithmes d'analyse, en utilisant la philosophie de programmation fonctionnelle de Map/Reduce.
 
 \subsection{Comparaison des génomes}\label{subsec:comparaison-des-genomes}

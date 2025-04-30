@@ -13,6 +13,33 @@ Adaptée aux milieux ouverts, elle est considérée comme une espèce pionnière
 Elle est en revanche peu résistante à la concurrence végétale, ce qui entraîne la formation de populations souvent éphémères.\\
 
 Dans chaque population, un individu a été prélevé pour être séquencé \textit{long-read} avec la technologie \texttt{PACBIO}\texttrademark\space et 20 autres en \textit{short-read} avec la technologie \texttt{Illumina}\texttrademark.
+\hspace{-2em}
+\begin{table}[ht]
+\centering
+\begin{tabular}{|p{0.14\textwidth}|p{0.14\textwidth}|p{0.14\textwidth}|p{0.13\textwidth}|p{0.33\textwidth}|}
+\hline
+\textbf{Population} & \textbf{Taille} & \textbf{Diversité} & \textbf{Taux d'autofécondation} & \textbf{Remarques} \\
+\hline
+Narbonne & Grande & Forte & Intermédiaire & - \\
+\hline
+Moulin Matei & Grande & Forte & Fort & Hétérosis en intra-pop (Josselin) \\
+\hline
+ESP099 & Non précisée & Moyenne & Faible & Dépression en croisement intra-pop \\
+\hline
+Salagou & Petite & Faible & Plutôt fort  & Bordure d’aire \\
+\hline
+F20043 & Petite & Faible & Fort & Petite dépression intra-pop F2 \\
+\hline
+Salse & Non précisée & Faible et forte & Faible & - \\
+\hline
+Durban & Continue & Faible & Non précisé & Bord de vigne + friche \\
+\hline
+Banyuls & Patchs & Forte & Non précisé & Bord de champs, sol schisteux \\
+\hline
+\end{tabular}
+\caption{Résumé des caractéristiques des différentes populations (sans code)}\label{tab:table}
+\end{table}
+
 Ce séquençage a été réalisé par la plateforme \texttt{GENTYANE} de l'\textit{Institut National de Recherche pour l'Agriculture, l'Alimentation et l'Environnement} (INRAE) de Clermont-Ferrand.
 Les données de séquençage \textit{long-read} sont utilisées pour assembler un génome de référence pour chaque population.
 Le séquençage \textit{short-read} est ensuite mappé sur ces génomes de référence pour estimer le taux d’hétérozygotie résiduelle.\\
@@ -67,3 +94,6 @@ Cette hétérogénéité peut être due à des régions mal assemblées dans la 
 Dans un premier temps, nous allons assembler un génome de référence pour chacune des huit populations étudiées pour ensuite estimer le taux d’hétérozygotie résiduelle.
 On pourra alors étudier l’impact du choix du génome de référence dans la détection d’hétérozygotie résiduelle en réalisant des analyses sur les variations des taux d’hétérozygotie au niveau génomique et entre populations.
 Enfin, on comparera ces huit génomes entre eux et avec la référence A17.
+
+Les analyses réalisées pendant ce stage serviront ensuite pour des post-docs, il est donc nécessaire que toutes les données soient reproductibles et que les résultats soient facilement accessibles.
+C'est pour celà que chacune des étapes d'analyse seront intégrées dans un pipeline \texttt{Nexflow} mis à disposition sur la forge de l'\texttt{INRAE}.
