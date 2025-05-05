@@ -15,7 +15,6 @@ samples:
     population_1 :
         reads: sequencing/pop1/pop1.bam
         busco_lineage: fabales_od10
-        run_purge_dups: true
         run_ragtag: true
         run_quast: true
         reference_genome: ref/Mtruncatula.fasta.gz
@@ -72,8 +71,8 @@ Voici une rapide description des paramètres :
     Cet algorithme est conçu pour retenir l'information haplotype
     Il commence par réaliser une correction d'erreurs sur les lectures HiFi, préservant les variants hétérozygotes informatifs.
     Le fichier \texttt{GFA} de sortie est converti en un fichier \texttt{FASTA} contenant les contigs assemblés.
-    On utilisera pas \texttt{purge\_dups} pour purger les haplotigs et les chevauchements dans un assemblage en fonction de la profondeur de lecture.
-    En effet ces méthodes de purges sur des génomes très homozygotes comme \textit{M. truncatula} peuvent créer des haplotypes de taille très différente.
+    On n'utilisera pas \texttt{purge\_dups} pour purger les haplotigs et les chevauchements\cite{HifiasmFAQ}.
+    En effet, ces méthodes de purges sur des génomes très homozygotes comme \textit{M. truncatula} peuvent créer des haplotypes de taille très différente.
     Il gardera préférablement les contigs plus longs, dans le cas de génome homozygote, souvent des contigs chimériques.
 \end{minipage}
 \vspace{1em}
