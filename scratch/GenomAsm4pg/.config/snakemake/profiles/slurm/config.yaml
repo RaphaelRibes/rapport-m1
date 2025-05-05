@@ -8,14 +8,14 @@ set-resources:
   - busco_hap2:mem_mb=40960
   - find_telomeres:mem_mb=2048
   - genomescope:mem_mb=512
-  - genometools_on_assembly:mem_mb=512
-  - genometools_on_raw_data:mem_mb=512
+  - genometools_on_assembly:mem_mb=65536
+  - genometools_on_raw_data:mem_mb=65536
   - haplotigs_handling:mem_mb=16384
   - hifiasm:mem_mb=196608
   - jellyfish:mem_mb=30720
   - kat:mem_mb=20480
   - merqury:mem_mb=6144
-  - meryl:mem_mb=81920
+  - meryl:mem_mb=16384
   - pigz_gfa_to_fasta:mem_mb=512
   - quast:mem_mb=204800
   - scafolding:mem_mb=16384
