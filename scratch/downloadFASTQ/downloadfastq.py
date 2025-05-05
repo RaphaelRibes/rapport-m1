@@ -123,6 +123,8 @@ if __name__ == "__main__":
     pool1(skip_if_exists)
     pool(2, skip_if_exists)
     pool(3, skip_if_exists)
+    pool(4, skip_if_exists)
+    pool(5, skip_if_exists)
 
     # delete the temp folder
     os.system("rm -r fastq/temp")
