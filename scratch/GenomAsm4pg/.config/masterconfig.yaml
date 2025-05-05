@@ -1,0 +1,58 @@
+---
+samples:
+  F11018:
+    reads: /storage/replicated/cirad/projects/project/study/01_raw_data/02_REVIO_8Genotypes/F11018.bam
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    assembly_purge_force: 0
+    reference_genome: /storage/replicated/cirad/projects/project/study/01_raw_data/01_preliminary_data/REF/ref.txt
+  F20089:
+    reads: /storage/replicated/cirad/projects/project/study/01_raw_data/02_REVIO_8Genotypes/F20089.bam
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    assembly_purge_force: 0
+    reference_genome: /storage/replicated/cirad/projects/project/study/01_raw_data/01_preliminary_data/REF/ref.txt
+  ESP099:
+    reads: /storage/replicated/cirad/projects/project/study/01_raw_data/02_REVIO_8Genotypes/ESP099.bam
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    assembly_purge_force: 0
+    reference_genome: /storage/replicated/cirad/projects/project/study/01_raw_data/01_preliminary_data/REF/ref.txt
+  F34065:
+    reads: /storage/replicated/cirad/projects/project/study/01_raw_data/02_REVIO_8Genotypes/F34065.bam
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    assembly_purge_force: 0
+    reference_genome: /storage/replicated/cirad/projects/project/study/01_raw_data/01_preliminary_data/REF/ref.txt
+  F20043:
+    reads: /storage/replicated/cirad/projects/project/study/01_raw_data/02_REVIO_8Genotypes/F20043.bam
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    assembly_purge_force: 0
+    reference_genome: /storage/replicated/cirad/projects/project/study/01_raw_data/01_preliminary_data/REF/ref.txt
+  F66014:
+    reads: /storage/replicated/cirad/projects/project/study/01_raw_data/02_REVIO_8Genotypes/Salses.bam
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    assembly_purge_force: 0
+    reference_genome: /storage/replicated/cirad/projects/project/study/01_raw_data/01_preliminary_data/REF/ref.txt
+  F11023:
+    reads: /storage/replicated/cirad/projects/project/study/01_raw_data/02_REVIO_8Genotypes/F11023.bam
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    assembly_purge_force: 0
+    reference_genome: /storage/replicated/cirad/projects/project/study/01_raw_data/01_preliminary_data/REF/ref.txt
+  F66027:
+    reads: /storage/replicated/cirad/projects/project/study/01_raw_data/02_REVIO_8Genotypes/F66027.bam
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    assembly_purge_force: 0
+    reference_genome: /storage/replicated/cirad/projects/project/study/01_raw_data/01_preliminary_data/REF/ref.txt
