@@ -1,0 +1,128 @@
+from sys import argv
+
+import pandas as pd
+import os
+
+def make_stats(stats):
+    # get the sample with the lowest yeild
+    stats = stats.sort_values("yield")
+    stats = stats.reset_index(drop=True)
+
+    stats_text = f"Min yield : {stats['yield'][0]} ({stats.iloc[0]['sample']})\n"
+    stats_text += f"Max yield : {stats['yield'][len(stats) - 1]} ({stats.iloc[len(stats) - 1]['sample']})\n"
+    stats_text += f"Mean yield : {stats['yield'].mean()} ± {stats['yield'].std()}\n"
+
+    return stats_text
+
+def pool1(skip_if_exists=False):
+    run1 = pd.read_csv("links/pool1/run1.tsv", sep="\t").iterrows()
+    run2 = pd.read_csv("links/pool1/run2.tsv", sep="\t").iterrows()
+
+    run1_stats = pd.read_csv("links/pool1/run1_stats.tsv", sep="\t")
+    run2_stats = pd.read_csv("links/pool1/run2_stats.tsv", sep="\t")
+
+    for run, lines, stats in [("run1", run1, run1_stats), ("run2", run2, run2_stats)]:
+        for line in lines:
+            filename = line[1]["file"]
+            md5sum = line[1]["md5sum"]
+            link = line[1]["link"]
+
+            filename = filename.replace(".fastq.gz", f"_{run}.fastq.gz")
+
+            # split at the first - in the filename
+            population, individual = filename.split("-")
+            if not os.path.exists(f"fastq/{population}"):
+                os.makedirs(f"fastq/{population}")
+
+
+            if os.path.exists(f"fastq/{population}/{individual}"):
+                if skip_if_exists:
+                    print(f"File {filename} already exists. Skipping.")
+                    continue
+                else:
+                    raise ValueError(f"File {filename} already exists. Use overwrite=True to overwrite or skip_if_exists=True to skip.")
+
+            # download the file
+            os.system(f"wget \"{link}\" -O fastq/temp/{filename}")
+
+            # check the md5sum
+            os.system(f"md5sum fastq/temp/{filename} > fastq/temp/{filename}.md5")
+
+            # check if the md5sum is correct
+            with open(f"fastq/temp/{filename}.md5", "r") as f:
+                md5sum_file = f.read().split()[0]
+                if md5sum_file != md5sum:
+                    raise ValueError(f"MD5 sum for {filename} is incorrect. Expected {md5sum}, got {md5sum_file}")
+
+            # remove the md5sum file
+            os.system(f"rm fastq/temp/{filename}.md5")
+
+            # move the file to the correct location
+            os.system(f"mv fastq/temp/{filename} fastq/{population}/{individual}")
+
+        # write the stats to a file
+        with open(f"fastq/stats/pool1_{run}_stats.txt", "w") as f:
+            f.write(make_stats(stats))
+
+def pool(n_pool, skip_if_exists=False):
+    pool_data = pd.read_csv(f"links/pool{n_pool}.tsv", sep="\t")
+    pool_stats = pd.read_csv(f"links/pool{n_pool}_stats.tsv", sep="\t")
+
+    for line in pool_data.iterrows():
+        filename = line[1]["sample"]
+        md5sum = line[1]["md5sum"]
+        link = line[1]["links"]
+
+        # split at the first - in the filename
+        population, individual = filename.split("-")
+        if not os.path.exists(f"fastq/{population}"):
+            os.makedirs(f"fastq/{population}")
+
+        if os.path.exists(f"fastq/{population}/{individual}"):
+            if skip_if_exists:
+                print(f"File {filename} already exists. Skipping.")
+                continue
+            else:
+                raise ValueError(f"File {filename} already exists. Use overwrite=True to overwrite or skip_if_exists=True to skip.")
+
+        # download the file
+        os.system(f"wget \"{link}\" -O fastq/temp/{filename}")
+
+        # check the md5sum
+        os.system(f"md5sum fastq/temp/{filename} > fastq/temp/{filename}.md5")
+
+        # check if the md5sum is correct
+        with open(f"fastq/temp/{filename}.md5", "r") as f:
+            md5sum_file = f.read().split()[0]
+            if md5sum_file != md5sum:
+                raise ValueError(f"MD5 sum for {filename} is incorrect. Expected {md5sum}, got {md5sum_file}")
+
+        # remove the md5sum file
+        os.system(f"rm fastq/temp/{filename}.md5")
+
+        # move the file to the correct location
+        os.system(f"mv fastq/temp/{filename} fastq/{population}/{individual}")
+
+    with open(f"fastq/stats/pool{n_pool}_stats.txt", "w") as f:
+        f.write(make_stats(pool_stats))
+
+
+if __name__ == "__main__":
+    if not os.path.exists("fastq"):
+        os.makedirs("fastq")
+        os.mkdir("fastq/stats")
+    elif not os.path.exists("fastq/stats"):
+        os.mkdir("fastq/stats")
+
+    if not os.path.exists("fastq/temp"):
+        os.makedirs("fastq/temp")
+
+    # collect args
+    skip_if_exists = argv[1] == "y"
+
+    pool1(skip_if_exists)
+    pool(2, skip_if_exists)
+    pool(3, skip_if_exists)
+
+    # delete the temp folder
+    os.system("rm -r fastq/temp")
