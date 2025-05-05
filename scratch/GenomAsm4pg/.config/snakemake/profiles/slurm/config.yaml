@@ -11,7 +11,7 @@ set-resources:
   - genometools_on_assembly:mem_mb=512
   - genometools_on_raw_data:mem_mb=512
   - haplotigs_handling:mem_mb=16384
-  - hifiasm:mem_mb=98304
+  - hifiasm:mem_mb=196608
   - jellyfish:mem_mb=30720
   - kat:mem_mb=20480
   - merqury:mem_mb=6144
