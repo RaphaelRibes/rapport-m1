@@ -31,9 +31,6 @@ handle_error() {
 # Run the Python script and check for errors
 python "$python_script" "$skip_if_exists" || handle_error
 
-# delete the temp folder
-rm -r fastq/temp
-
 echo "Fastq download and processing complete."
 
 rm -rf .venv
