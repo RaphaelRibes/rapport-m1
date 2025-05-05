@@ -1,0 +1,59 @@
+---
+samples:
+  F11018:
+    reads: /home/USER/work_agap/GE2POP
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    reference_genome: /home/USER/work_agap/GE2POP
+    assembly_purge_force: 0
+  F20089:
+    reads: /home/USER/work_agap/GE2POP
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    reference_genome: /home/USER/work_agap/GE2POP
+    assembly_purge_force: 0
+  ESP099:
+    reads: /home/USER/work_agap/GE2POP
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    reference_genome: /home/USER/work_agap/GE2POP
+    assembly_purge_force: 0
+  F34065:
+    reads: /home/USER/work_agap/GE2POP
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    reference_genome: /home/USER/work_agap/GE2POP
+    assembly_purge_force: 0
+  F20043:
+    reads: /home/USER/work_agap/GE2POP
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    reference_genome: /home/USER/work_agap/GE2POP
+    assembly_purge_force: 0
+  F66014:
+    reads: /home/USER/work_agap/GE2POP
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    reference_genome: /home/USER/work_agap/GE2POP
+    assembly_purge_force: 0
+  FRA11023:
+    reads: /home/USER/work_agap/GE2POP
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    reference_genome: /home/USER/work_agap/GE2POP
+    assembly_purge_force: 0
+  FRA66027:
+    reads: /home/USER/work_agap/GE2POP
+    busco_lineage: fabales_od10
+    run_ragtag: true
+    run_quast: true
+    reference_genome: /home/USER/work_agap/GE2POP
+    assembly_purge_force: 0
+

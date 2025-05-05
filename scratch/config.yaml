@@ -1,0 +1,51 @@
+default-resources:
+  - partition=agap_long
+
+set-resources:
+  - LTR_finder:mem_mb=4096
+  - LTR_retriever:mem_mb=8192
+  - busco_hap1:mem_mb=40960
+  - busco_hap2:mem_mb=40960
+  - find_telomeres:mem_mb=2048
+  - genomescope:mem_mb=512
+  - genometools_on_assembly:mem_mb=512
+  - genometools_on_raw_data:mem_mb=512
+  - haplotigs_handling:mem_mb=16384
+  - hifiasm:mem_mb=98304
+  - jellyfish:mem_mb=30720
+  - kat:mem_mb=20480
+  - merqury:mem_mb=6144
+  - meryl:mem_mb=81920
+  - pigz_gfa_to_fasta:mem_mb=512
+  - quast:mem_mb=204800
+  - scafolding:mem_mb=16384
+  - unpigz_to_fasta:mem_mb=512
+  - hifiasm:partition=agap_bigmem
+  - quast:partition=agap_normal
+
+set-threads:
+  - LTR_retriever=10
+  - busco_hap1=10
+  - busco_hap2=10
+  - find_telomeres=1
+  - genomescope=1
+  - genometools_on_assembly=1
+  - genometools_on_raw_data=1
+  - haplotigs_handling=4
+  - hifiasm=20
+  - jellyfish=10
+  - kat=4
+  - merqury=4
+  - meryl=16
+  - pigz_gfa_to_fasta=4
+  - quast=10
+  - scafolding=4
+  - unpigz_to_fasta=1
+
+
+jobs: 10
+use-singularity: true
+keep-going: True
+rerun-incomplete: True
+printshellcmds: True
+rerun-incomplete: True
