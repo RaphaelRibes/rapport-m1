@@ -1,8 +1,24 @@
-\subsubsection*{purge\_dups}
+\subsection*{Purge des duplications}\label{subsec:purge_dups}
+\noindent Hifiasm\cite{HifiasmPurgeDup} défini des seuils de similarité (-s) pour les haplotigs dupliqués qui doivent être purgés.
+Il utilise ensuite différent niveau de purge.
+\begin{itemize}
+    \item 0 : désactivé
+    \item 1 : purge uniquement les haplotigs contenus dans d'autres haplotigs (-s 0.75)
+    \item 2 : purge tous les types d'haplotigs (-s 0.75)
+    \item 3 : purger tous les types d'haplotigs de la manière la plus agressive (-s 0.55)
+\end{itemize}
 
-\begin{figure}
+\noindent Par défaut, 3 pour l'assemblage sans trio, 0 pour l'assemblage en trio.
+Pour l'assemblage en trio, seuls les niveaux 0 et 1 sont autorisés.\\
+
+\noindent On peut aussi configurer \texttt{----n-hap <INT=2>} qui permet de doner le nombre d'haplotypes.
+Pour des génomes polyploïdes, il faut remplacer 2 par le nombre de copies de chaque haplotype.
+
+HifiAms et asm4pg utilisent le même pipeline de purge des duplications, qui est basé sur le pipeline (\autoref{fig:purge_dupspipeline}) de purge des duplications de \texttt{purge_dups}\cite{Guan2020}.
+
+\begin{figure}[H]
     \centering
-    \includegraphics{images/purge_dupspipeline}
+    \includegraphics[width=\textwidth]{images/purge_dupspipeline}
     \caption{Pipeline de purge des duplications\cite{PurgeDupsGitHub}}
     \label{fig:purge_dupspipeline}
 \end{figure}

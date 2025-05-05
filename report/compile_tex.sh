@@ -1,85 +1,32 @@
 #!/bin/bash
 
-# Script to compile LaTeX document with bibliography handling
-# Usage: ./compile_tex.sh filename.tex
+latex_file="$1"
+output_dir="out"
+out_file="$(basename "$latex_file" .tex)"
 
-# Create a cleanup function
-cleanup0() {
-  rm -rf "./svg-inkscape"
-  rm -rf "$OUTDIR"
-}
+# Create the output directory if it doesn't exist
+mkdir -p "$output_dir"
 
-cleanup1 () {
-  cleanup0
-  # shellcheck disable=SC2224
-  mv "$OUTDIR/$BASENAME.log"
-  cleanup0
-  exit 1
-}
+# First LaTeX pass
+echo "Running LaTeX pass 1..."
+pdflatex --interaction=nonstopmode --shell-escape -output-directory="$output_dir" "$latex_file"
 
-# Check if the input filename is provided
-if [ "$#" -ne 1 ]; then
-    echo "Usage: $0 filename.tex"
-    exit 1
-fi
+# Run Biber for bibliography processing
+echo "Running Biber..."
+biber --output-directory="$output_dir" "$out_file"
 
-# Input file and output directory
-TEXFILE=$1
-OUTDIR="out"
+# Second LaTeX pass
+echo "Running LaTeX pass 2..."
+pdflatex --interaction=nonstopmode --shell-escape -output-directory="$output_dir" "$latex_file"
 
-# Check if the file exists
-if [ ! -f "$TEXFILE" ]; then
-    echo "Error: File '$TEXFILE' not found!"
-    exit 1
-fi
+# Third LaTeX pass (to resolve any remaining cross-references)
+echo "Running LaTeX pass 3..."
+pdflatex  --interaction=nonstopmode --shell-escape -output-directory="$output_dir" "$latex_file"
 
-# Extract the base filename (without extension)
-BASENAME=$(basename "$TEXFILE" .tex)
+echo "Compilation complete. PDF is in: $output_dir/$out_file.pdf"
 
-# Create output directory if it doesn't exist
-mkdir -p "$OUTDIR"
-
-# Step 1: Run pdflatex (first pass to generate .bcf)
-pdflatex --shell-escape -interaction=nonstopmode -output-directory="$OUTDIR" "$TEXFILE"
-if [ $? -ne 0 ]; then
-    echo "Error: pdflatex failed on the first pass."
-    cleanup1
-
-fi
-
-# Step 2: Run biber (process bibliography)
-biber "$OUTDIR/$BASENAME"
-if [ $? -ne 0 ]; then
-    echo "Error: biber failed to process the bibliography."
-    cleanup1
-
-fi
-
-# Step 3: Run pdflatex (second pass to include bibliography)
-pdflatex --shell-escape -interaction=nonstopmode -output-directory="$OUTDIR" "$TEXFILE"
-if [ $? -ne 0 ]; then
-    echo "Error: pdflatex failed on the second pass."
-    cleanup1
-
-fi
-
-# Step 4: Run pdflatex (third pass to resolve cross-references)
-pdflatex --shell-escape -interaction=nonstopmode -output-directory="$OUTDIR" "$TEXFILE"
-if [ $? -ne 0 ]; then
-    echo "Error: pdflatex failed on the third pass."
-    cleanup1
-
-fi
-
-# Step 5: Move the generated PDF to the main directory
-mv "$OUTDIR/$BASENAME.pdf" .
-if [ $? -ne 0 ]; then
-    echo "Error: Failed to move the generated PDF to the main directory."
-    exit 1
-fi
-
-# Clean up auxiliary files
-cleanup0
-
-# Step 6: Open the generated PDF automatically
-xdg-open "$BASENAME.pdf" &
+# Move the PDF to the main directory
+mv "$output_dir/$out_file.pdf" .
+rm -rf "$output_dir"
+rm -rf "svg-inkscape"
+xdg-open "$out_file.pdf"
