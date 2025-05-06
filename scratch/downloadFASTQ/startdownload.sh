@@ -8,7 +8,7 @@ module load python/3.9.13
 python3.9 -m venv .venv
 echo "Virtual environment created."
 source .venv/bin/activate
-pip install pandas
+pip install pandas matplotlib
 echo "Dependencies installed."
 
 # Set the skip_if_exists variable
