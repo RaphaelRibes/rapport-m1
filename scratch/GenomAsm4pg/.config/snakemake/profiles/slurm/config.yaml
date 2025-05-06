@@ -8,10 +8,10 @@ set-resources:
   - busco_hap2:mem_mb=40960
   - find_telomeres:mem_mb=2048
   - genomescope:mem_mb=512
-  - genometools_on_assembly:mem_mb=65536
-  - genometools_on_raw_data:mem_mb=65536
+  - genometools_on_assembly:mem_mb=16384
+  - genometools_on_raw_data:mem_mb=16384
   - haplotigs_handling:mem_mb=16384
-  - hifiasm:mem_mb=196608
+  - hifiasm:mem_mb=98304
   - jellyfish:mem_mb=30720
   - kat:mem_mb=20480
   - merqury:mem_mb=6144
@@ -22,6 +22,7 @@ set-resources:
   - unpigz_to_fasta:mem_mb=512
   - hifiasm:partition=agap_bigmem
   - quast:partition=agap_normal
+  - hifiasm=20
 
 set-threads:
   - LTR_retriever=10
@@ -32,7 +33,6 @@ set-threads:
   - genometools_on_assembly=1
   - genometools_on_raw_data=1
   - haplotigs_handling=4
-  - hifiasm=20
   - jellyfish=10
   - kat=4
   - merqury=4
@@ -43,7 +43,7 @@ set-threads:
   - unpigz_to_fasta=1
 
 
-jobs: 10
+jobs: 20
 use-singularity: true
 keep-going: True
 rerun-incomplete: True
