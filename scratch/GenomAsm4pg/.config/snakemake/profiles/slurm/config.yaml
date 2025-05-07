@@ -1,5 +1,6 @@
 default-resources:
-  - partition=agap_bigmem
+  - slurm_partition=agap_bigmem
+  - slurm_extra="-o logs/{rule}.{wildcards}.%j.out -e logs/{rule}.{wildcards}.%j.err"
 
 set-resources:
   - LTR_finder:mem_mb=4096
@@ -20,8 +21,8 @@ set-resources:
   - quast:mem_mb=204800
   - scafolding:mem_mb=16384
   - unpigz_to_fasta:mem_mb=512
-  - hifiasm:partition=agap_bigmem
-  - quast:partition=agap_normal
+  - hifiasm:slurm_partition=agap_bigmem
+  - quast:slurm_partition=agap_normal
 
 set-threads:
   - LTR_retriever=10

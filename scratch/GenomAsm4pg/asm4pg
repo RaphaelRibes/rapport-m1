@@ -43,6 +43,15 @@ case "${SLURM_SUBMIT_HOST:-$(hostname)}" in
         module load bioinfo-cirad
         module load singularity/3.5
         module load snakemake/8.4.11-conda
+
+        python -m venv .venv
+        chmod +x ./.venv/bin/activate
+        chmod -R +w ./.venv
+        ./.venv/bin/activate
+        pip install snakemake-executor-plugin-slurm
+        pip install --upgrade snakemake snakemake-executor-plugin-slurm
+
+        mkdir -p logs
         ;;
 esac
 
@@ -81,7 +90,7 @@ run_snakemake() {
             fi
             ;;
         run)
-            snakemake --workflow-profile ./.config/snakemake/profiles/slurm --rerun-incomplete
+            snakemake --workflow-profile ./.config/snakemake/profiles/slurm --rerun-incomplete --use-singularity --executor slurm
             ;;
         local-run)
             SNG_BIND=$(pwd)
