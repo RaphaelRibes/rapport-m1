@@ -22,7 +22,6 @@ set-resources:
   - unpigz_to_fasta:mem_mb=512
   - hifiasm:partition=agap_bigmem
   - quast:partition=agap_normal
-  - hifiasm=20
 
 set-threads:
   - LTR_retriever=10
