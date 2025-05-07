@@ -1,9 +1,11 @@
 \subsection{Cluster de calcul}\label{subsec:cluster}
 
-\subsection{Assemblage de long reads}\label{subsec:pipelineasm4pg}
-Le pipeline \textit{Asm4pg} est un workflow automatisé et reproductible conçu pour l'assemblage de génomes, spécifiquement adapté aux applications pangénomiques utilisant des données PacBio HiFi.
+\subsection{Assemblage de long reads (\texttt{Asm4pg})}\label{subsec:pipelineasm4pg}
+Le pipeline \texttt{Asm4pg}\cite{genomasm4pg} est un workflow automatisé et reproductible conçu pour l'assemblage de génomes, spécifiquement adapté aux applications pangénomiques utilisant des données PacBio HiFi.
 Il utilise Snakemake pour gérer efficacement le processus d'assemblage et génère un rapport HTML détaillant les statistiques clés de l'assemblage.
 
+\noindent Il peut aussi être utilisé en combinant des lectures Hi-C pour des assemblages de génomes plus complets.
+Il peut aussi être combiné avec un \lq\lq trio mode\rq\rq qui utilise des short reads parentaux pour partitionner les long read par haplotype avant l'assemblage.
 \subsubsection{Paramétrage du pipeline}
 \noindent Voici un exemple de fichier de configuration YAML décrivant les paramètres d'assemblage pour la population 1 (\autoref{lst:masterconfig}) :
 
@@ -20,7 +22,8 @@ samples:
     assembly_purge_force: 0
     reference_genome: /path/to/refs/ref.txt
 \end{lstlisting}
-\captionof{lstlisting}{Exemple de fichier de configuration YAML pour le pipeline \textit{Asm4pg}.}
+\captionof{lstlisting}{Exemple de fichier de configuration YAML pour le pipeline \texttt{Asm4pg}.}
+\vspace{1em}
 Voici une rapide description des paramètres :
 \begin{itemize}
     \item \texttt{busco\_lineage} : pour évaluer la qualité de l'assemblage.
@@ -36,7 +39,7 @@ Voici une rapide description des paramètres :
 \noindent
 \begin{minipage}[c]{0.55\textwidth}
     \vspace{-2em}
-    \noindent \textit{Asm4pg} prend en entrée des fichiers au format \texttt{FASTA}, \texttt{FASTQ} ou \texttt{BAM} contenant des lectures de séquençage PacBio HiFi.
+    \noindent \texttt{Asm4pg} prend en entrée des fichiers au format \texttt{FASTA}, \texttt{FASTQ} ou \texttt{BAM} contenant des lectures de séquençage PacBio HiFi.
     Il va homogénéiser les fichiers d'entrée en un fichier \texttt{FASTA} compressé contenant les lectures de séquençage.
     Il est à noter qu'un contrôle de la qualité des data brute est réalisée avec \texttt{fastqc} et \texttt{longQC} avant de procéder aux prochaines étapes.
 
@@ -152,9 +155,55 @@ Cette approche à double graphe aide à résoudre les régions répétitives lon
 
 \noindent Au final, on retrouve donc le génome assemblé et un rapport \texttt{HTML} contenant les statistiques d'assemblage.
 
-\subsection{Appel de variants}\label{subsec:appel-de-variants}
-Le logiciel que l'on va utiliser pour l'appel de variants est \textit{Genome Analysis Toolkit} (\texttt{GATK}).
-C'est un ensemble d'outils logiciels conçu pour l'analyse de données de séquençage à haut débit, développé par le groupe Data Science et Data Engineering du Broad Institute.
-Son but est de simplifier le défi de la gestion des données en séparant les modèles d'accès aux données des algorithmes d'analyse, en utilisant la philosophie de programmation fonctionnelle de Map/Reduce.
+\subsection{Appel de variants (\texttt{GeCKO})}\label{subsec:appel-de-variants}
+Le pipeline \texttt{GeCKO}\cite{rousseau2024gecko} est un ensemble de workflows automatisé et reproductible divisé en quatre grandes étapes.
+Ces dernières vont permettre de nettoyer les séquences \textit{short read} et les alignés sur le génome assemblé avec \texttt{hifiasm}.
+On pourra ensuite travailler sur le taux d'hétérozygotie et la diversité génétique intra-populationnelle grâce à l'appel de variants.
+
+\subsubsection{Nettoyage des données}
+Dans chaque population, une vingtaine d'individus ont été séquencés pour obtenir des brins \textit{forward} et \textit{reverse}.
+Cette méthode est très efficace pour obtenir des lectures de haute qualité, car ce type ce séquençage induit plus d'erreur en fin de fragment.
+En séquençant aussi en \textit{reverse}, on peut corriger ces erreurs de séquençage.
+On est donc en possession de fichier \textit{paired-end} démultiplexé au format \texttt{fastq.gz} pour chaque échantillon.
+
+\noindent Le pipeline \texttt{GeCKO} va nettoyer ces fichiers \texttt{fastq.gz} avec le workflow \texttt{DATA\_CLEANING} qui va réaliser les étapes suivantes :
+\begin{itemize}
+    \item Comptage du nombre de \textit{reads} dans deux fichiers fastq.gz par échantillon.
+    \item Trimming de deux fichiers fastq.gz par échantillon pour éliminer les séquences d'adaptateurs, les séquences de faible qualité et les séquences courtes.
+    \item Comptage du nombre de \textit{reads} dans les deux fichiers fastq.gz par échantillon.
+    \item Analyse de la qualité des lectures de chaque échantillon, après démultiplexage et élagage (avec FASTQC)
+    \item Création de deux rapports \texttt{MultiQC} permettant de visualiser l'impact de l'étape d'élagage sur la qualité des séquences, et l'impact de l'ensemble du flux de travail.
+\end{itemize}
+En fin de cette étape, on aura donc un dossier avec tous nos \textit{reads} nettoyés et un rapport \texttt{HTML} contenant les statistiques de qualité des reads avant et après le nettoyage.
+
+\subsubsection{Alignement des \textit{reads}}
+Génère des fichiers \texttt{bam} à partir de fichiers \texttt{fastq.gz} nettoyés et démultiplexés.
+\begin{itemize}
+    \item Un index du génome de référence fournie est créé s'il n'existe pas encore.
+    \item Les reads sont mappés à la référence, les fichiers \texttt{bam}s résultants sont triés, les doublons sont supprimés si nécessaire, les reads sont filtrés et les fichiers \texttt{bam}s finaux sont indexés.
+    \item Un rapport \texttt{MultiQC} est créé, montrant les nombres de lectures et la qualité après l'étape de mappage.
+\end{itemize}
+On peut choisir entre différents algorithmes d'alignement comme \texttt{bwa-mem2\_mem}, \texttt{bwa\_mem}, \texttt{bowtie2} et \texttt{minimap2}.
+
+\subsubsection{Appel de variants}
+Génère un fichier \texttt{vcf} à partir des fichiers \texttt{bam} alignés.
+Ce workflow utilise \texttt{GATK} pour l'appel de variants et est divisé en plusieurs étapes :
+
+\begin{itemize}
+    \item Un index du génome de référence est créé s'il n'existe pas encore.
+    \item Un dictionnaire du génome de référence est créé s'il n'existe pas encore.
+    \item La liste des chromosomes ou des contigs de la référence est créée pour l'étape GenomicsDBImport
+    \item L'appel de variants par échantillon est effectué avec la fonction GATK HaplotypeCaller.
+    \item Une base de données provenant de l'appel de variants par échantillon est générée avec la fonction GATK GenomicsDBImport, et une liste des chromosomes ou des contigs du génome de référence est créée.
+    \item L'appel de variants pour tous les échantillons est effectué avec la fonction GATK GenotypeGVCFs, créant un seul fichier vcf.
+    \item À partir des statistiques de variants calculées par GATK, des histogrammes sont créés pour estimer la qualité de l'appel de variants avant filtration, ainsi qu'un boxplot de la profondeur observée à chaque génotype et un graphique montrant les variants détectés positionnés le long des contigs du génome de référence.
+\end{itemize}
+
+\subsubsection{Filtrage des variants}
+Ce workflow VCF_FILTERING permet de filtrer le fichier VCF brut obtenu après l'étape d'appel de variants.
+Différents types de filtres peuvent être appliqués séquentiellement : des filtres au niveau du génotype, des filtres au niveau du site et un filtre au niveau de l'échantillon.
+Plusieurs statistiques supplémentaires au niveau du site seront calculées (y compris certaines relatives à la génétique des populations) et peuvent être utilisées dans une étape finale pour un filtrage supplémentaire des loci.
 
 \subsection{Comparaison des génomes}\label{subsec:comparaison-des-genomes}
+
+\subsection{Création d'un pipeline}\label{subsec:creation-pipeline}
