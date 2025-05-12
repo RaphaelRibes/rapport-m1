@@ -74,9 +74,9 @@ run_hifiasm() {
     echo "🔹 Asm4pg -> Running hifiasm..."
     case "$MODE" in
         default)
-            hifiasm -l"$PURGE_FORCE" -o "$PREFIX" -t "$THREADS" --primary "$INPUT"
-            mv "${PREFIX}.bp.hap1.p_ctg.gfa" "$OUT1"
-            mv "${PREFIX}.bp.hap2.p_ctg.gfa" "$OUT2"
+            hifiasm -l"$PURGE_FORCE" -o "$PREFIX" -t "$THREADS" "$INPUT"
+            cp "${PREFIX}.p_ctg.gfa" "$OUT1"
+            mv "${PREFIX}.p_ctg.gfa" "$OUT2"
             cleanup_files
             ;;
         
