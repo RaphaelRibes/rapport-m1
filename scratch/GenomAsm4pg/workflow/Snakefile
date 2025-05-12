@@ -77,7 +77,7 @@ rule hifiasm:
     resources:
         mem_mb=250000
     container:
-        f"https://depot.galaxyproject.org/singularity/hifiasm%3A0.25.0--h5ca1c30_0"
+        f"{container_registry}/hifiasm-box:latest"
     shell:
         """
         ./workflow/scripts/hifiasm_call.sh \
