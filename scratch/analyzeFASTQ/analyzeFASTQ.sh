@@ -95,6 +95,7 @@ if [ ! -f "$HAP_INPUT_PATH" ]; then
     exit 1
 fi
 
+
 # 1. jellyfish count
 run_jellyfish_count() {
     echo "$1" | tee -a "$LOG_FILE"
@@ -140,10 +141,11 @@ else
     run_jellyfish_histo "Exécution de jellyfish histo..."
 fi
 
-# 3. genomescope.R
+
+# 3. genomescope
 run_genomescope() {
     echo "$1" | tee -a "$LOG_FILE"
-    singularity exec "$GENOMESCOPE_IMAGE" Rscript genomescope.R -k "$KMER_SIZE" -i "$HISTO_OUTPUT" -o "$GENOMESCOPE_OUT_DIR" -p "$PLOIDY" >> "$LOG_FILE" 2>&1
+    singularity exec "$GENOMESCOPE_IMAGE" genomescope.R -k "$KMER_SIZE" -i "$HISTO_OUTPUT" -o "$GENOMESCOPE_OUT_DIR" -p "$PLOIDY" >> "$LOG_FILE" 2>&1
     status=$?
     if [ $status -ne 0 ]; then
         echo "Erreur : GenomeScope (Singularity) a échoué (status $status)" | tee -a "$LOG_FILE"
