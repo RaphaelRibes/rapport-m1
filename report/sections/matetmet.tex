@@ -16,7 +16,7 @@ Il peut aussi être combiné avec un \lq\lq trio mode\rq\rq qui utilise des shor
 samples:
   F11018:
     reads: /path/to/data/F11018.bam
-    busco_lineage: fabales_od10
+    busco_lineage: fabales_obd10
     run_ragtag: true
     run_quast: true
     assembly_purge_force: 0
@@ -34,7 +34,7 @@ Voici une rapide description des paramètres :
     \item \texttt{assembly\_purge\_force} : pour forcer la purge des duplications.
     \item \texttt{reference\_genome} : pour la génération d'un \textit{scaffold} avec \texttt{ragtag}.
 \end{itemize}
-
+\newpage
 \subsubsection{Pipeline d'assemblage de longs reads}
 \noindent
 \begin{minipage}[c]{0.55\textwidth}
@@ -59,12 +59,12 @@ Voici une rapide description des paramètres :
 \noindent
 \begin{minipage}[c]{0.48\textwidth}
     \centering
-    \vspace{0em}
     \includesvg[width=0.45\textwidth]{images/asm4pg_genome_assembly}
     \captionsetup{justification=centering}
     \captionof{figure}{Assemblage du génome\cite{genomasm4pg}.}
     \label{fig:asm4pg_asembly}
     \justifying
+    \vspace{1em}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.48\textwidth}
     \vspace{4em}
@@ -154,6 +154,20 @@ Cette approche à double graphe aide à résoudre les régions répétitives lon
 \vspace{1em}
 
 \noindent Au final, on retrouve donc le génome assemblé et un rapport \texttt{HTML} contenant les statistiques d'assemblage.
+
+\subsubsection{Modifications apportées}
+Ce pipeline est conçus pour analyser des individus diploïdes et donc, manipuler 2 haplotypes.
+Or le génome de \textit{M. truncatula} est tellement homozygote que \texttt{hifiasm} ne sort qu'un seul haplotype.
+Le reste du pipeline est donc compris, et il y en à deux qui paraissent évidentes.\\
+
+\noindent La première est de simplement avoir 2 copies de l'haplotype donné par \texttt{hifiasm} en lui donnant le nom attendu par le pipeline.
+Cette méthode a pour avantage d'être très simple à implémenter, mais va réaliser la même analyse deux fois.
+C'est la méthode que j'ai utilisé en premier lieu, mais il faut évidement trouver une solution plus efficace.
+
+\noindent La seconde est de modifier les fichiers attendus par le reste du pipeline.
+Pour ce faire, il faut donc changer le nombre d'\textit{input} et \textit{output} attendus pour chaque règle à partir de \texttt{GFA to fasta}.
+Ainsi, on obtient un pipeline permettant l'analyse de génome très homozygote, réutilisable pour d'autres espèces.
+J'ai ainsi réalisé un \textit{fork} de \texttt{Asm4pg} sur la forge de l'\texttt{INRAE} pour y intégrer ces modifications.
 
 \subsection{Appel de variants (\texttt{GeCKO})}\label{subsec:appel-de-variants}
 Le pipeline \texttt{GeCKO}\cite{rousseau2024gecko} est un ensemble de workflows automatisé et reproductible divisé en quatre grandes étapes.
