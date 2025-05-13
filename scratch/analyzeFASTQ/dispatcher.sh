@@ -1,6 +1,12 @@
 #!/bin/bash
 
-OVERWRITE=true
+OVERWRITE=false
+while getopts "o" flag; do
+  case "$flag" in
+    o) OVERWRITE=true ;;
+    *) echo "Usage: $0 [-o]" ; exit 1 ;;
+  esac
+done
 
 # For each folders in /lustre/USER/GenomAsm4pg/results
 for folder in /storage/replicated/cirad/projects/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS/*; do
