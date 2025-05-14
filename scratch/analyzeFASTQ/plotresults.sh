@@ -6,5 +6,4 @@
 #SBATCH --mem=5G
 #SBATCH --error=plot_results-%j.err
 
-
-pixi run plotresults.py
+pixi run python plotresults.py
