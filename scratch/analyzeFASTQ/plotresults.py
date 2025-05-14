@@ -1,6 +1,5 @@
 import os
 import matplotlib.pyplot as plt
-import seaborn as sns
 from tqdm.auto import tqdm
 
 def collect_data_from_folders(folder_list):
