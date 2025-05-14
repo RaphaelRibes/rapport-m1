@@ -28,7 +28,7 @@ KMER_SIZE=21 # Taille des k-mers
 PLOIDY=2     # Ploïdie attendue pour GenomeScope
 
 # Chemin COMPLET et FIXE vers le fichier du génome haploïde de référence pour KAT comp
-HAP_INPUT_PATH=/lustre/USER/GenomAsm4pg/results/"$BASE_NAME"_results/02_final_assembly/hap1/"$BASE_NAME"_final_hap1.fasta.gz
+HAP_INPUT_PATH=/storage/replicated/cirad_users/USER/results/"$BASE_NAME"_results/02_final_assembly/hap1/"$BASE_NAME"_final_hap1.fasta.gz
 # --- Fin des modifications utilisateur nécessaires ---
 
 THREADS=$SLURM_CPUS_PER_TASK # Utilise les CPUs alloués par SLURM
@@ -42,6 +42,7 @@ GENOMESCOPE_OUT_DIR="${ANALYSIS_DIR}/genomescope_k${KMER_SIZE}" # Répertoire de
 KAT_COMP_PREFIX="${ANALYSIS_DIR}/${BASE_NAME}_k${KMER_SIZE}" # Préfixe pour les sorties KAT comp
 KAT_MATRIX_INPUT="${KAT_COMP_PREFIX}-main.mx" # Fichier matrice attendu de KAT comp
 KAT_PLOT_OUTPUT="${KAT_COMP_PREFIX}.katplot.png" # Fichier plot final de KAT plot
+GENOMETOOLS_OUT_DIR="${ANALYSIS_DIR}/genometools" # Répertoire de sortie pour Genometools
 GENOMESCOPE_IMAGE=docker://registry.forgemia.inra.fr/asm4pg/genomasm4pg/genomescope2.0 # Chemin vers l'image Singularity de GenomeScope
 # --- Fin de la définition des noms ---
 
@@ -64,12 +65,14 @@ echo "Chargement des modules..."
 module purge
 module load bioinfo-cirad
 module load jellyfish/2.3.0
-module load kat/2.4.2-conda # Chargement de KAT
+module load kat/2.4.2-conda
+module load genometools/1.6.2
 echo "Modules chargés."
 
 # Créer les répertoires d'analyse nécessaires
 mkdir -p "$ANALYSIS_DIR"
 mkdir -p "$GENOMESCOPE_OUT_DIR" # Crée le répertoire spécifique pour GenomeScope
+mkdir -p "$GENOMETOOLS_OUT_DIR" # Crée le répertoire spécifique pour Genometools
 
 # --- Exécution des Analyses ---
 
@@ -213,6 +216,38 @@ elif [[ -f "$KAT_PLOT_OUTPUT" ]]; then
     echo "Fichier plot KAT '$KAT_PLOT_OUTPUT' existant, \`kat plot spectra-cn\` sauté." | tee -a "$LOG_FILE"
 else
     run_kat_plot "Exécution de kat plot spectra-cn..."
+fi
+
+
+# 6. Genometools
+run_genometools() {
+    echo "$1" | tee -a "$LOG_FILE"
+    for file in "${input_files[@]}"; do
+        # Unzip the file if it's gzipped
+        if [[ "$file" == *.gz ]]; then
+            gunzip -c "$file" > "${file%.gz}"
+            file="${file%.gz}"
+        fi
+
+        gt seqstat "${file}" > "${GENOMETOOLS_OUT_DIR}/seqstat_$(basename "${file}")".txt
+        status=$?
+        if [ $status -ne 0 ]; then
+            echo "Erreur : genometools seqstat a échoué pour le fichier '${file}' (status $status)" | tee -a "$LOG_FILE"
+        fi
+
+        # Remove the unzipped file if it was gzipped
+        if [[ "$file" == *.gz ]]; then
+            rm "${file}"
+        fi
+    done
+}
+
+if [[ "$2" == true ]]; then
+    run_genometools "Forçage de l'exécution de genometools seqstat (overwrite activé)..."
+elif [[ -d "GENOMETOOLS_OUT_DIR" ]]; then
+    echo "Répertoire Genometools 'GENOMETOOLS_OUT_DIR' existant, \`genometools seqstat\` sauté." | tee -a "$LOG_FILE"
+else
+    run_genometools "Exécution de genometools seqstat..."
 fi
 
 # Final log block
