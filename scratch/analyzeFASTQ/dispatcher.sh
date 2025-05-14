@@ -21,15 +21,6 @@ for folder in /storage/replicated/cirad/projects/project/study/01_raw_data/01_pr
             continue
         fi
 
-        # Clear analysis folder if it exists
-        if [ -d "$folder/analysis" ]; then
-            echo "Clearing existing analysis folder for $base_name"
-            rm -rf "$folder/analysis"
-        fi
-
-        # Create a new directory for the analysis results
-        mkdir -p "$folder/analysis"
-
         # Run the analysis script with the folder as an argument
         echo "Running analysis for $base_name"
 
