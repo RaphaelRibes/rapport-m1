@@ -1,4 +1,6 @@
 \subsection{Cluster de calcul}\label{subsec:cluster}
+Le cluster que j'ai utilisé au long de ce stage est composé de plusieurs partitions de calcul qui ont pour caractéristique la durée d'un job (short, normal, long), la demande en mémoire (bigmem) ou bien même, le besoin en gpu (gpu).
+La majorité des analyses réalisées avec \texttt{asm4pg} on était réalisées sur \textit{bigmem} et \textit{long} due à la demande élevée en mémoire de \texttt{hifiasm} et de \texttt{ragtag}.
 
 \subsection{Assemblage de long reads (\texttt{Asm4pg})}\label{subsec:pipelineasm4pg}
 Le pipeline \texttt{Asm4pg}\cite{genomasm4pg} est un workflow automatisé et reproductible conçu pour l'assemblage de génomes, spécifiquement adapté aux applications pangénomiques utilisant des données PacBio HiFi.
