@@ -171,3 +171,7 @@ cython_debug/
 .pypirc
 /out/
 /ressources/
+
+# pixi environments
+.pixi
+*.egg-info
