@@ -1,9 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=single_fastq_analysis # Nom de base, sera personnalisé par le script de soumission
-#SBATCH --partition=agap_normal
+#SBATCH --partition=agap_bigmem
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=5 # Demande 10 CPUs pour cette analyse unique
-#SBATCH --mem=10G          # Demande 10G RAM pour cette analyse unique
+#SBATCH --mem=50G          # Demande 10G RAM pour cette analyse unique
 #SBATCH --output=%x-%j.out # Fichiers de sortie/erreur par défaut (nomjob-idjob.out/err)
 #SBATCH --error=%x-%j.err  # Peuvent être redéfinis lors de la soumission
 
@@ -42,6 +42,7 @@ GENOMESCOPE_OUT_DIR="${ANALYSIS_DIR}/genomescope_k${KMER_SIZE}" # Répertoire de
 KAT_COMP_PREFIX="${ANALYSIS_DIR}/${BASE_NAME}_k${KMER_SIZE}" # Préfixe pour les sorties KAT comp
 KAT_MATRIX_INPUT="${KAT_COMP_PREFIX}-main.mx" # Fichier matrice attendu de KAT comp
 KAT_PLOT_OUTPUT="${KAT_COMP_PREFIX}.katplot.png" # Fichier plot final de KAT plot
+KAT_DATA_OUTPUT="${KAT_COMP_PREFIX}.katplot.tsv" # Fichier de données des courbes KAT
 GENOMETOOLS_OUT_DIR="${ANALYSIS_DIR}/genometools" # Répertoire de sortie pour Genometools
 GENOMESCOPE_IMAGE=docker://registry.forgemia.inra.fr/asm4pg/genomasm4pg/genomescope2.0 # Chemin vers l'image Singularity de GenomeScope
 # --- Fin de la définition des noms ---
@@ -57,6 +58,7 @@ echo "Sortie Histo : $HISTO_OUTPUT"
 echo "Répertoire sortie GenomeScope : $GENOMESCOPE_OUT_DIR"
 echo "Préfixe sortie KAT : $KAT_COMP_PREFIX"
 echo "Sortie KAT Plot : $KAT_PLOT_OUTPUT"
+echo "Sortie des données KAT Plot : $KAT_DATA_OUTPUT"
 echo "Fichier Journal (Log) : $LOG_FILE"
 echo "---------------------"
 
@@ -197,7 +199,15 @@ fi
 # 5. kat plot spectra-cn
 run_kat_plot() {
     echo "$1" | tee -a "$LOG_FILE"
-    kat plot spectra-cn -x 200 -o "$KAT_PLOT_OUTPUT" "$KAT_MATRIX_INPUT" >> "$LOG_FILE" 2>&1
+    # Vérifier si l'option --dump est disponible pour kat plot spectra-cn
+    if kat plot spectra-cn --help 2>&1 | grep --quiet "--dump"; then
+        echo "L'option --dump est disponible pour kat plot spectra-cn. Exportation des données..." | tee -a "$LOG_FILE"
+        kat plot spectra-cn -x 200 -o "$KAT_PLOT_OUTPUT" --dump "$KAT_DATA_OUTPUT" "$KAT_MATRIX_INPUT" >> "$LOG_FILE" 2>&1
+    else
+        echo "L'option --dump n'est pas disponible pour kat plot spectra-cn dans cette version." | tee -a "$LOG_FILE"
+        echo "Pour récupérer les points des courbes, il faudra analyser le fichier '$HISTO_OUTPUT' en Python." | tee -a "$LOG_FILE"
+        kat plot spectra-cn -x 200 -o "$KAT_PLOT_OUTPUT" "$KAT_MATRIX_INPUT" >> "$LOG_FILE" 2>&1
+    fi
     status=$?
     if [ $status -ne 0 ]; then
         echo "Erreur : kat plot spectra-cn a échoué (status $status)" | tee -a "$LOG_FILE"
