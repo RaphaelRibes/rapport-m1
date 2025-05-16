@@ -250,6 +250,10 @@ else
     run_genometools "Exécution de genometools seqstat..."
 fi
 
+# Clear all the .fastq files in the analysis directory BUT NOT THE .fastq.gz files
+find "$FOLDER_PATH" -type f -name "*.fastq" -delete
+echo "Tous les fichiers .fastq non compressés ont été supprimés." | tee -a "$LOG_FILE"
+
 # Final log block
 echo "---" >> "$LOG_FILE"
 date >> "$LOG_FILE"
