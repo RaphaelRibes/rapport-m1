@@ -1,8 +1,8 @@
 #!/bin/bash
 #SBATCH --job-name=single_fastq_analysis # Nom de base, sera personnalisé par le script de soumission
-#SBATCH --partition=agap_bigmem
+#SBATCH --partition=agap_normal
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=10 # Demande 10 CPUs pour cette analyse unique
+#SBATCH --cpus-per-task=5 # Demande 10 CPUs pour cette analyse unique
 #SBATCH --mem=10G          # Demande 10G RAM pour cette analyse unique
 #SBATCH --output=%x-%j.out # Fichiers de sortie/erreur par défaut (nomjob-idjob.out/err)
 #SBATCH --error=%x-%j.err  # Peuvent être redéfinis lors de la soumission
