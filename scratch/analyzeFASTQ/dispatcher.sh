@@ -1,10 +1,13 @@
 #!/bin/bash
 
 OVERWRITE=false
-while getopts "o" flag; do
-  case "$flag" in
+CLEANUP=false
+
+while getopts "oc" flag; do
+  case $flag in
     o) OVERWRITE=true ;;
-    *) echo "Usage: $0 [-o]" ; exit 1 ;;
+    c) CLEANUP=true ;;
+    *) echo "Usage: \$0 [-o] [-c]" ; exit 1 ;;
   esac
 done
 
@@ -14,11 +17,18 @@ for folder in /storage/replicated/cirad/projects/project/study/01_raw_data/01_pr
     if [ -d "$folder" ]; then
         # Extract the base name of the folder
         base_name=$(basename "$folder")
+        mkdir -p "$folder/analysis"
 
         # If the name is stats, skip it
         if [ "$base_name" == "stats" ]; then
             echo "Skipping folder: $base_name"
             continue
+        fi
+
+        if [ "$CLEANUP" = true ]; then
+          rm -rf "$folder/analysis"
+          echo "Removed analysis for $(basename "$folder")"
+          mkdir -p "$folder/analysis"
         fi
 
         # Run the analysis script with the folder as an argument
@@ -27,8 +37,8 @@ for folder in /storage/replicated/cirad/projects/project/study/01_raw_data/01_pr
         sbatch --job-name="analyzeFASTQ_$base_name" \
             --output="$folder/analysis/${base_name}_analysis.log" \
             --error="$folder/analysis/${base_name}_analysis.err" \
-            --cpus-per-task=20 \
-            --mem=100G \
+            --cpus-per-task=10 \
+            --mem=50G \
             --job-name="$base_name" \
             /lustre/USER/analyzeFASTQ/analyzeFASTQ.sh "$folder" "$OVERWRITE"
     fi
