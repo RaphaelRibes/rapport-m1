@@ -172,7 +172,7 @@ fi
 # 4. kat comp
 run_kat_comp() {
     echo "$1" | tee -a "$LOG_FILE"
-    kat comp -o "$KAT_COMP_PREFIX" -t "$THREADS" -m "$KMER_SIZE" --output_type png -v "$JF_OUTPUT" "$HAP_INPUT_PATH" >> "$LOG_FILE" 2>&1
+    kat comp -d -o "$KAT_COMP_PREFIX" -t "$THREADS" -m "$KMER_SIZE" --output_type png -v "$JF_OUTPUT" "$HAP_INPUT_PATH" >> "$LOG_FILE" 2>&1
     status=$?
     if [ $status -ne 0 ]; then
         echo "Erreur : kat comp a échoué (status $status)" | tee -a "$LOG_FILE"
