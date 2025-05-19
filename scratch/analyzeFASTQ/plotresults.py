@@ -3,6 +3,8 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from tqdm.auto import tqdm
 
+M_TRUNCATULA_GENOME_LENGTH = 419e6
+
 def collect_data_from_folders(folder_list):
     data = {}
     for folder in tqdm(folder_list):
@@ -13,7 +15,7 @@ def collect_data_from_folders(folder_list):
         for filename in os.listdir(folder):
             if 'R2' in filename: continue
             with open(os.path.join(folder, filename), 'r') as f:
-                data[folder]["contig_len"].append((int(f.readlines()[1].split(" ")[-1])*2)/419e6)
+                data[folder]["contig_len"].append((int(f.readlines()[1].split(" ")[-1])*2)/M_TRUNCATULA_GENOME_LENGTH)
                 data[folder]["n_indiv"] += 1
     return data
 
