@@ -79,13 +79,15 @@ if __name__ == "__main__":
         x_values = np.arange(matrix.shape[0])
 
         # Plot the first 6 columns of the matrix where each columns is a curve, each row is a datapoint
-        plt.figure(figsize=(10, 6))
+        plt.figure(figsize=(5, 5))
         for i in range(3):
             plt.plot(matrix[3:, i], label=f'X{i}')
             area = np.trapezoid(matrix[:, i], x_values)
             areatxt += "\t - X" + str(i) + ": " + str(area) + "\n"
         plt.xlim(3, 300)
         plt.ylim(0, 1e7)
+        plt.xlabel("Multiplicité des k-mers")
+        plt.ylabel("Nombre de k-mers distincts")
         plt.legend()
         plt.grid()
         plt.tight_layout()
