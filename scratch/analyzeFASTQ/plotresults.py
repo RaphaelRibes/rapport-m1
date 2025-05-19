@@ -35,10 +35,8 @@ if __name__ == "__main__":
         cut=0, # No extension of the violin beyond the data range
     )
 
-    # Customize the plot
     plt.xticks(range(len(samples)), samples, ha="right") # Rotate and align x-axis labels
     plt.ylabel("Depth", fontsize=12) # More descriptive y-axis label with fontsize
-    plt.title("Distribution of Depth by Population", fontsize=14) # More informative title
     plt.tight_layout() # Adjust layout to prevent labels from overlapping
     sns.despine() # Remove top and right spines for a cleaner look
 
@@ -53,7 +51,6 @@ if __name__ == "__main__":
     )
     plt.xticks(range(len(samples)), samples, ha="right")
     plt.ylabel("Depth", fontsize=12)
-    plt.title("Distribution of Depth by Population", fontsize=14)
     plt.tight_layout()
     sns.despine()
     plt.savefig("contig_length_distribution_boxplot.png", dpi=300)
