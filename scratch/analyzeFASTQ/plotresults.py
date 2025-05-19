@@ -9,7 +9,6 @@ M_TRUNCATULA_GENOME_LENGTH = 419e6
 def collect_data_from_folders(folder_list):
     data = {}
     for folder in tqdm(folder_list):
-        print(f"Processing folder: {folder}")
         data[folder] = {
             "n_indiv": 0,
             "contig_len": []
@@ -63,8 +62,6 @@ if __name__ == "__main__":
     areatxt = "Area under curve:\n"
     for sample in tqdm(samples, desc="Plotting world domination"):
         areatxt += " - " + sample + "\n"
-        try: os.mkdir(sample)
-        except: pass
 
         with open(f"/storage/simple/users/USER/work_agap/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS/{sample}/analysis/{sample}_k21-main.mx", 'r') as f:
             lines = f.readlines()
@@ -86,13 +83,13 @@ if __name__ == "__main__":
         for i in range(3):
             plt.plot(matrix[3:, i], label=f'X{i}')
             area = np.trapezoid(matrix[:, i], x_values)
-            areatxt += "\t - " + str(i) + ": " + str(area) + "\n"
+            areatxt += "\t - X" + str(i) + ": " + str(area) + "\n"
         plt.xlim(3, 300)
         plt.ylim(0, 1e7)
-        plt.title('Plot of the first 6 columns of the matrix')
         plt.legend()
         plt.grid()
-        plt.savefig(f"{sample}/{sample}_k21-main.png", dpi=300)
+        plt.tight_layout()
+        plt.savefig(f"{sample}.png", dpi=300)
         areatxt += "\n"
         plt.close()
 
