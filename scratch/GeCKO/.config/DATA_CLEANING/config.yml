@@ -36,7 +36,6 @@ UMI: FALSE
 UMITOOLS_EXTRACT_OPTIONS: ""
 
 ### TRIMMING PARAMETERS ###
-TRIMMING_QUAL: # Cutadapt parameter "--quality_cutoff"
-TRIMMING_MIN_LENGTH: # Cutadapt parameter "--minimum_length"
+TRIMMING_QUAL: 0 # Cutadapt parameter "--quality_cutoff"
+TRIMMING_MIN_LENGTH: 0 # Cutadapt parameter "--minimum_length"
 CUTADAPT_TRIMMING_EXTRA_OPTIONS: "--no-indels" #"--cores 2"
-
