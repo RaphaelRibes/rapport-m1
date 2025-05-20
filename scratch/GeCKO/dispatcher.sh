@@ -1,4 +1,9 @@
 #!/bin/bash
+#SBATCH --job-name=GeCKO_dispatcher
+#SBATCH --output=dispatcher.out
+#SBATCH --error=dispatcher.err
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
 
 # -i: input directory
 # -c: data cleaning
@@ -6,6 +11,10 @@
 # -v: variant calling
 # -f: variant filtering
 # -j: number of jobs
+
+module load bioinfo-cirad
+module load singularity/3.5
+module load snakemake/7.32.4-conda
 
 SOURCE_DIR="/storage/replicated/cirad/projects/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS"
 dirname=""
@@ -15,13 +24,17 @@ variant_calling=false
 variant_filtering=false
 jobs=100
 
-while getopts "i:cmvfj:" opt; do
+while getopts "i:cmvfaj:" opt; do
   case $opt in
     i) dirname="$OPTARG" ;;
     c) data_cleaning=true ;;
     m) read_mapping=true ;;
     v) variant_calling=true ;;
     f) variant_filtering=true ;;
+    a) data_cleaning=true
+       read_mapping=true
+       variant_calling=true
+       variant_filtering=true ;;
     j) jobs="$OPTARG" ;;
     *) echo "Usage: $0 [-i input_dir] [-c] [-m] [-v] [-f] [-j jobs]"
        exit 1 ;;
@@ -39,11 +52,11 @@ if [ "$data_cleaning" = "true" ]; then
 fi
 
 assembly_dir=/storage/simple/users/USER/replicated/asm4pg-hap/results/"$dirname"_results/02_final_assembly/hap
-reference="$dirname"_final_hap.fasta.gz
+reference="$dirname"_final_hap.fasta
 
 if [ "$read_mapping" = "true" ]; then
   echo "Running read mapping..."
-  # Change the dir of DEMULT_DIR in .config/READ_MAPPING/config.yml to the input directory
+  # Change the path of the reference in .config/READ_MAPPING/config.yml to the assembly directory
   sed -i "s|REFERENCE: .*|REFERENCE: $assembly_dir/$reference|" .config/READ_MAPPING/config.yml
   ./runGeCKO.sh --workflow ReadMapping --config-file .config/READ_MAPPING/config.yml --cluster-profile .config/READ_MAPPING/SLURM/ --jobs $jobs
 fi
