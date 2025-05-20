@@ -11,12 +11,12 @@ FASTQ: ""
 
 # Complete these two fields if the sequencing is in Paired_End AND the raw fastq files are multiplexed, if not leave blank: ""
 # File extension format: _R1.fastq.gz and _R2.fastq.gz
-FASTQ_R1: "_R1.fastq.gz"
-FASTQ_R2: "_R2.fastq.gz"
+FASTQ_R1: ""
+FASTQ_R2: ""
 
 # Complete this field if the raw fastq files are demultiplexed (sequencing Single_end or paired_end), if not leave blank: ""
 # File extension format: PairedEnd > sampleX.R1.fastq.gz and sampleX.R2.fastq.gz / SingleEnd > sampleX.fastq.gz 
-DEMULT_DIR: "DEMULT"
+DEMULT_DIR: /storage/replicated/cirad/projects/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS/ESP099
 
 # Complete this field in all cases
 ADAPTER_FILE: ".config/DATA_CLEANING/adapters.txt"
@@ -36,7 +36,7 @@ UMI: FALSE
 UMITOOLS_EXTRACT_OPTIONS: ""
 
 ### TRIMMING PARAMETERS ###
-TRIMMING_QUAL:  # Cutadapt parameter "--quality_cutoff"
-TRIMMING_MIN_LENGTH:  # Cutadapt parameter "--minimum_length"
+TRIMMING_QUAL: # Cutadapt parameter "--quality_cutoff"
+TRIMMING_MIN_LENGTH: # Cutadapt parameter "--minimum_length"
 CUTADAPT_TRIMMING_EXTRA_OPTIONS: "--no-indels" #"--cores 2"
 
