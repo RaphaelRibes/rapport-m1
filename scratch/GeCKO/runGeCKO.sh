@@ -130,7 +130,10 @@ isAvailable "Singularity/Apptainer" "singularity"
 
 ### Download the singularity container if it can't be found
 GeCKO_sif="${GeCKO_path}/utils/singularity_image/GeCKO.sif"
+parabricks_sif="${GeCKO_path}/utils/singularity_image/clara-parabricks_4.5.0-1.sif"
 dlImageSylabs "library://ge2pop_gecko/gecko/gecko:${SingularityImageVersion}" "${GeCKO_sif}"
+dlImageSylabs "docker://nvcr.io/nvidia/clara/clara-parabricks:4.5.0-1" "${parabricks_sif}"
+
 
 
 ### Make scripts executable
