@@ -147,6 +147,7 @@ rule HaplotypeCaller:
         extra_options = config["GATK_HAPLOTYPE_CALLER_EXTRA_OPTIONS"]
     singularity:
         parabricks_image
+        # GeCKO_image
     threads:
         default_threads
     resources:
@@ -156,11 +157,10 @@ rule HaplotypeCaller:
         pbrun haplotypecaller \\
             --ref {input.reference} \\
             --in-bam {input.bams} \\
-            --out-gvcf {output.vcf} \\
             --output-mode GVCF \\
+            --out-variants {output.vcf} \\
             --haplotypecaller-options "{params.extra_options}"
         """
-
         # "gatk --java-options \"{params.java_options}\" HaplotypeCaller --reference {input.reference} --input {input.bams} --output {output.vcf} {params.extra_options} -ERC GVCF"
 
 
