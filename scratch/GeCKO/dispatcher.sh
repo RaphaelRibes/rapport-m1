@@ -60,3 +60,10 @@ if [ "$read_mapping" = "true" ]; then
   sed -i "s|REFERENCE: .*|REFERENCE: $assembly_dir/$reference|" .config/READ_MAPPING/config.yml
   ./runGeCKO.sh --workflow ReadMapping --config-file .config/READ_MAPPING/config.yml --cluster-profile .config/READ_MAPPING/SLURM/ --jobs $jobs
 fi
+
+if [ "$variant_calling" = "true" ]; then
+  echo "Running variant calling..."
+  # Change the path of the reference in .config/VARIANT_CALLING/config.yml to the assembly directory
+  sed -i "s|REFERENCE: .*|REFERENCE: $assembly_dir/$reference|" .config/VARIANT_CALLING/config.yml
+  ./runGeCKO.sh --workflow VariantCalling --config-file .config/VARIANT_CALLING/config.yml --cluster-profile .config/VARIANT_CALLING/SLURM/ --jobs $jobs
+fi
