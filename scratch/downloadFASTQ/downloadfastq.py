@@ -133,9 +133,9 @@ if __name__ == "__main__":
     os.system(f"rm -r {out_path}/temp")
 
     # make a boxplot of the stats
-    fig, ax = plt.subplots(figsize=(10, 5))
+    fig, ax = plt.subplots()
     ax.boxplot([stats_dico[pool]["yield"] for pool in stats_dico.keys()], tick_labels=list(stats_dico.keys()))
     ax.set_ylabel("Yield")
     ax.set_title("Yield of each pool")
     plt.tight_layout()
-    plt.savefig(f"{out_path}/stats/yield_boxplot.png")
+    plt.savefig(f"{out_path}/stats/yield_boxplot.png", dpi=300)
