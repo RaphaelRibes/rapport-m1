@@ -203,7 +203,7 @@ On peut choisir entre différents algorithmes d'alignement comme \texttt{bwa-mem
 
 \subsubsection{Appel de variants}
 Génère un fichier \texttt{vcf} à partir des fichiers \texttt{bam} alignés.
-Ce workflow utilise \texttt{GATK} pour l'appel de variants et est divisé en plusieurs étapes :
+Ce workflow utilise \texttt{haplotypecaller} de \texttt{GATK} pour l'appel de variants et est divisé en plusieurs étapes :
 
 \begin{itemize}
     \item Un index du génome de référence est créé s'il n'existe pas encore.
@@ -215,8 +215,12 @@ Ce workflow utilise \texttt{GATK} pour l'appel de variants et est divisé en plu
     \item À partir des statistiques de variants calculées par GATK, des histogrammes sont créés pour estimer la qualité de l'appel de variants avant filtration, ainsi qu'un boxplot de la profondeur observée à chaque génotype et un graphique montrant les variants détectés positionnés le long des contigs du génome de référence.
 \end{itemize}
 
+\noindent Étant donné que le cluster possède une partition avec deux GPUs NVIDIA\textrademark A100 avec 80Go de VRAM, j'ai décidé de les metres à profit pour l'appel de variants.
+Pour ce faire, j'ai utilisé la suite d'outils \texttt{Clara Parabricks} (v4.0.1) qui comprend une implémentation d'\texttt{haplotypecaller} optimisée pour les GPUs.
+On utilisera aussi \texttt{indexgvcf} pour indexer les fichiers \texttt{vcf} de sortie.
+
 \subsubsection{Filtrage des variants}
-Ce workflow VCF_FILTERING permet de filtrer le fichier VCF brut obtenu après l'étape d'appel de variants.
+Ce workflow VCF\_FILTERING permet de filtrer le fichier VCF brut obtenu après l'étape d'appel de variants.
 Différents types de filtres peuvent être appliqués séquentiellement : des filtres au niveau du génotype, des filtres au niveau du site et un filtre au niveau de l'échantillon.
 Plusieurs statistiques supplémentaires au niveau du site seront calculées (y compris certaines relatives à la génétique des populations) et peuvent être utilisées dans une étape finale pour un filtrage supplémentaire des loci.
 
