@@ -141,10 +141,10 @@ rule HaplotypeCaller:
         dict = reference_base+".dict"
     output:
         vcf = HaplotypeCaller_dir+"/{base}.g.vcf.gz",
-        tbi = HaplotypeCaller_dir+"/{base}.g.vcf.gz.tbi"
     params:
         java_options = config["GATK_HAPLOTYPE_CALLER_JAVA_OPTIONS"],
-        extra_options = config["GATK_HAPLOTYPE_CALLER_EXTRA_OPTIONS"]
+        extra_options = config["GATK_HAPLOTYPE_CALLER_EXTRA_OPTIONS"],
+        vcf_uncompressed = HaplotypeCaller_dir+"/{base}.g.vcf",
     singularity:
         parabricks_image
         # GeCKO_image
@@ -154,15 +154,28 @@ rule HaplotypeCaller:
         gpu=1  # Request a GPU resource in Snakemake
     shell:
         """
-        pbrun haplotypecaller \\
-            --ref {input.reference} \\
-            --in-bam {input.bams} \\
-            --output-mode GVCF \\
-            --out-variants {output.vcf} \\
-            --haplotypecaller-options "{params.extra_options}"
+        {scripts_dir}/haplotypeCaller.sh {input.reference} {input.bams} {params.vcf_uncompressed} {params.extra_options}
+        tar -czf {output.vcf} {params.vcf_uncompressed}
         """
         # "gatk --java-options \"{params.java_options}\" HaplotypeCaller --reference {input.reference} --input {input.bams} --output {output.vcf} {params.extra_options} -ERC GVCF"
 
+rule Index_HaplotypeCaller:
+    input:
+        expand("{HaplotypeCaller_dir}/{sample}.g.vcf.gz",sample=samples,HaplotypeCaller_dir=HaplotypeCaller_dir)
+    output:
+        expand("{HaplotypeCaller_dir}/{sample}.g.vcf.gz.tbi", sample=samples, HaplotypeCaller_dir=HaplotypeCaller_dir)
+    params:
+        vcf_dir = HaplotypeCaller_dir,
+    singularity:
+        parabricks_image
+    resources:
+        gpu=1  # Request a GPU resource in Snakemake
+    threads:
+        default_threads
+    shell:
+        """
+        {scripts_dir}/indexHaplotypeCaller.sh {input.vcf_dir}
+        """
 
 rule List_Haplotype:
     input:
