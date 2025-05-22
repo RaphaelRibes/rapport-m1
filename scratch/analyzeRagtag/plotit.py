@@ -31,6 +31,7 @@ def plot_results(results):
             palette="viridis",
             cut=0,
         )
+        sns.despine()
         plt.xticks(range(len(results.keys())), results.keys(), rotation=45)
         plt.ylabel(column)
         plt.title(f"Violin plot of {column} across samples")
