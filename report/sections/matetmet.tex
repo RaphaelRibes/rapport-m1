@@ -22,7 +22,7 @@ samples:
     run_ragtag: true
     run_quast: true
     assembly_purge_force: 0
-    reference_genome: /path/to/refs/ref.txt
+    reference_genome: /path/to/refs/ref.fasta
 \end{lstlisting}
 \captionof{lstlisting}{Exemple de fichier de configuration YAML pour le pipeline \texttt{Asm4pg}.}
 \vspace{1em}
@@ -119,8 +119,8 @@ Cette approche à double graphe aide à résoudre les régions répétitives lon
     Le logiciel \texttt{ragtag}\cite{Alonge2022} est utilisé pour générer un \textit{scaffold} à partir de l'assemblage de \texttt{hifiasm} et de l'assemblage de référence.
     Il va identifier et corriger les mauvais assemblages potentiels en utilisant l'assemblage de référence comme guide.
     Ensuite, il va ordonner et à orienter les séquences et combler les lacunes en y plançant des "N" pour représenter les régions manquantes.
-    Vient l'étape de réparation où \texttt{ragtag} va remplacer les étendue de "N" en reliant les contigs entre eux ou bien en les remplaçant par des séquences de l'assemblage de référence.
-    Enfin, il résout les conflits d'assemblage.
+    J'ai ensuite développé un script \texttt{Rust} pour séparer les contigs du \textit{scaffold} entre ceux qui ont été placés par \texttt{ragtag} et ceux qui n'ont pas été placés\cite{ragtagsorter}.
+    Ces derniers ont ensuite été envoyé dans \texttt{blast} pour déterminer s'ils étaient des contigs de \textit{M. truncatula} ou non.
 \end{minipage}\hfill
 \begin{minipage}[c]{0.48\textwidth}
     \centering
