@@ -23,19 +23,19 @@ def pool1(out_path, stats_dico, skip_if_exists=False):
     run1_stats = pd.read_csv("links/pool1/run1_stats.tsv", sep="\t")
     run2_stats = pd.read_csv("links/pool1/run2_stats.tsv", sep="\t")
 
-    for run, lines, stats in [("run1", run1, run1_stats), ("run2", run2, run2_stats)]:
+    for run, lines, stats in [("1", run1, run1_stats), ("2", run2, run2_stats)]:
         for line in lines:
             filename = line[1]["file"]
             md5sum = line[1]["md5sum"]
             link = line[1]["link"]
 
-            filename = filename.replace(".fastq.gz", f"_{run}.fastq.gz")
+            filename = filename.replace("R1.fastq.gz", f"{run}.R1.fastq.gz")
+            filename = filename.replace("R2.fastq.gz", f"{run}.R2.fastq.gz")
 
             # split at the first - in the filename
             population, individual = filename.split("-")
             if not os.path.exists(f"{out_path}/{population}"):
                 os.makedirs(f"{out_path}/{population}")
-
 
             if os.path.exists(f"{out_path}/{population}/{individual}"):
                 if skip_if_exists:
@@ -75,6 +75,9 @@ def pool(n_pool, out_path, stats_dico, skip_if_exists=False):
         md5sum = line[1]["md5sum"]
         link = line[1]["links"]
 
+        filename = filename.replace("_R1.fastq.gz", f".R1.fastq.gz")
+        filename = filename.replace("_R2.fastq.gz", f".R2.fastq.gz")
+
         # split at the first - in the filename
         population, individual = filename.split("-")
         if not os.path.exists(f"{out_path}/{population}"):
@@ -106,7 +109,7 @@ def pool(n_pool, out_path, stats_dico, skip_if_exists=False):
     with open(f"{out_path}/stats/pool{n_pool}_stats.txt", "w") as f:
         f.write(make_stats(pool_stats))
 
-    stats_dico[f"pool{n_pool}"] = pool_stats
+    stats_dico[f"pool {n_pool}"] = pool_stats
 
 
 if __name__ == "__main__":
