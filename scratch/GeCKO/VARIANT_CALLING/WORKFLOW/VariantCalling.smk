@@ -155,7 +155,7 @@ rule HaplotypeCaller:
     shell:
         """
         {scripts_dir}/haplotypeCaller.sh {input.reference} {input.bams} {params.vcf_uncompressed} {params.extra_options}
-        tar -czf {output.vcf} {params.vcf_uncompressed}
+        gzip {params.vcf_uncompressed}
         """
         # "gatk --java-options \"{params.java_options}\" HaplotypeCaller --reference {input.reference} --input {input.bams} --output {output.vcf} {params.extra_options} -ERC GVCF"
 
