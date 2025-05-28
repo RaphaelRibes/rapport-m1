@@ -1,42 +1,98 @@
 #!/bin/bash
-#SBATCH --job-name=sortRagtag
-#SBATCH --output=sortRagtag.out
-#SBATCH --error=sortRagtag.err
+#SBATCH --job-name=sortRagtag_worker
+#SBATCH --output=logs/%x_%j.out # Redirige la sortie standard vers le dossier logs
+#SBATCH --error=logs/%x_%j.err # Redirige les erreurs vers le dossier logs
+#SBATCH --partition=agap_long
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=40G
 
-RESULTS_FOLDER=/lustre/USER/genom-asm-4-pg-haploid/results
-SCAFOLD_FOLDER=/02_final_assembly/hap/ragtag_scafold
+# --- Slurm specific environment setup ---
+set -e
+set -u
 
+# Get the folder path from the first argument
+# If no argument is provided, exit with an error
+if [ -z "$1" ]; then
+    echo "Error: No folder path provided."
+    exit 1
+fi
+folder="$1"
 
-for folder in "$RESULTS_FOLDER"/*; do
-    echo "Processing folder: $folder"
-    # Extraire uniquement le nom du dossier sans le chemin
-    folder_name="$(basename "$folder")"
+# --- Configuration Variables ---
+# RESULTS_FOLDER est maintenant dérivé du 'folder' passé en argument
+# RELATIVE_SCAFOLD_PATH reste le même
+RELATIVE_SCAFOLD_PATH=/02_final_assembly/hap/ragtag_scafold
 
-    # Extraire la partie avant le premier "_"
-    sample_name="${folder_name%%_*}"
+# --- Load necessary modules ---
+module purge
+module load ncbi-blast/2.6.0+-bin
+echo "BLAST module loaded successfully."
 
-    fasta_file="$folder$SCAFOLD_FOLDER/$sample_name"_scafold_hap.fasta.gz
+echo "----------------------------------------------------"
+echo "Processing directory: $folder"
 
-    gunzip "$fasta_file"
-    if [ $? -ne 0 ]; then
-        echo "Failed to unzip $fasta_file"
-        exit 1
+# Extract only the directory name (e.g., 'sample_A')
+folder_name="$(basename "$folder")"
+
+# Extract the part before the first "_" (e.g., 'ESP099' from 'ESP099_assembly')
+sample_name="${folder_name%%_*}"
+
+# Define common paths for this iteration
+CURRENT_SCAFOLD_DIR="${folder}${RELATIVE_SCAFOLD_PATH}"
+SORTED_FILES_DIR="${CURRENT_SCAFOLD_DIR}/sorted"
+
+# Define the BLAST results file path early
+BLAST_RESULTS_FILE="${SORTED_FILES_DIR}/${sample_name}_blast_results.tsv"
+
+# --- Conditional Skip for BLAST Steps ---
+if [ -f "$BLAST_RESULTS_FILE" ]; then
+    echo "BLAST results file already exists: $BLAST_RESULTS_FILE"
+    echo "Skipping RagtagSorter, BLAST DB creation, and BLASTN. Jumping directly to BLAST analysis."
+    # Jump to the analysis step
+    goto_blast_analysis
+else
+    # If the directory exists, remove it to ensure a fresh start
+    if [ -d "$SORTED_FILES_DIR" ]; then
+        echo "Removing existing sorted directory: $SORTED_FILES_DIR"
+        rm -rf "$SORTED_FILES_DIR"
     fi
+    # Create the sorted directory
+    mkdir -p "$SORTED_FILES_DIR"
 
-    ~/RagatagSorter "$folder$SCAFOLD_FOLDER" < "$folder"/02_final_assembly/hap/ragtag_scafold/"$sample_name"_scafold_hap.fasta
-    if [ $? -ne 0 ]; then
-        echo "Failed to sort $folder$SCAFOLD_FOLDER"
-        exit 1
-    fi
-
-    gzip "$folder"/02_final_assembly/hap/ragtag_scafold/"$sample_name"_scafold_hap.fasta
-    if [ $? -ne 0 ]; then
-        echo "Failed to gzip $folder$SCAFOLD_FOLDER"
-        exit 1
-    fi
-
-    echo "Sorted and compressed: $folder"
-done
+    INPUT_GENOME_GZ="${CURRENT_SCAFOLD_DIR}/${sample_name}_scafold_hap.fasta.gz"
+    SORTED_REFERENCE_FA="${SORTED_FILES_DIR}/M.truncatula.fa"
+    SORTED_UNKNOWN_FA="${SORTED_FILES_DIR}/Unknown.fa"
 
 
-# gunzip ESP099_scafold_hap.fasta.gz && cat ESP099_scafold_hap.fasta | ~/RagatagSorter && gzip ESP099_scafold_hap.fasta
+    # --- Step 1: Run RagatagSorter ---
+    echo "Running RagatagSorter for: $INPUT_GENOME_GZ"
+    # Ensure RagatagSorter produces M.truncatula.fa and Unknown.fa directly in the ${SORTED_FILES_DIR}
+    # The output path for RagtagSorter should point to SORTED_FILES_DIR
+    ~/RagatagSorter "$INPUT_GENOME_GZ" "$CURRENT_SCAFOLD_DIR" -u -s
+    echo "RagatagSorter completed for: $folder_name"
+
+    # --- Step 2: Prepare and Make BLAST Database ---
+    echo "Preparing BLAST database for reference: $SORTED_REFERENCE_FA"
+
+    DB_BASE_NAME="${SORTED_FILES_DIR}/M.truncatula"
+
+    echo "Creating BLAST database: $DB_BASE_NAME from $SORTED_REFERENCE_FA"
+    makeblastdb -in "$SORTED_REFERENCE_FA" -dbtype nucl -out "$DB_BASE_NAME" -title "${folder_name} reference genome" -parse_seqids
+    echo "BLAST database created successfully for: $folder_name"
+
+    # --- Step 3: Run BLASTN ---
+    echo "Starting BLAST for query: $SORTED_UNKNOWN_FA against DB: $DB_BASE_NAME"
+
+    blastn -query "$SORTED_UNKNOWN_FA" -db "$DB_BASE_NAME" -out "$BLAST_RESULTS_FILE" -num_threads "$SLURM_CPUS_PER_TASK" -max_target_seqs 10 -outfmt "6 qseqid qlen sseqid slen pident length mismatch gapopen gaps qstart qend sstart send evalue bitscore"
+    echo "BLAST completed successfully. Results saved to: $BLAST_RESULTS_FILE"
+fi
+
+# --- Step 4: Analyze BLAST Results (using a label for goto) ---
+goto_blast_analysis:
+echo "Analyzing BLAST results for: $BLAST_RESULTS_FILE"
+pixi run python analyzeBlast.py --name "$BLAST_RESULTS_FILE"
+echo "BLAST results analysis completed for: $folder_name"
+
+echo "Finished processing directory: $folder"
+echo "----------------------------------------------------"
