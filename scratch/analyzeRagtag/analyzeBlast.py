@@ -117,7 +117,8 @@ if __name__ == "__main__":
     summary_df = pd.read_csv(name.replace('.tsv', '_summary.tsv'), sep='\t')
     print(summary_df.shape)
 
-    stats_truncatula = pd.read_csv("stats-truncatula.tsv", sep="\t", header=None, names=['chromosome', 'length', 'proportion'])
+    folder = os.path.dirname(name)
+    stats_truncatula = pd.read_csv(f"{folder}/stats-truncatula.tsv", sep="\t", header=None, names=['chromosome', 'length', 'proportion'])
 
     for subject in summary_df['subject'].unique():
         subject_df = summary_df[summary_df['subject'] == subject]
@@ -145,5 +146,6 @@ if __name__ == "__main__":
         # Remove the splines
         plt.grid(False)
         plt.xlim(0, size)
-        plt.savefig(f"{subject_clean}_coverage.png", dpi=300)
+        print(f"{folder}/{subject_clean}_coverage.png")
+        plt.savefig(f"{folder}/{subject_clean}_coverage.png", dpi=300)
         plt.close()

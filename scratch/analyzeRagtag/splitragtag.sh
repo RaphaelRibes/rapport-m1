@@ -4,24 +4,47 @@
 #SBATCH --error=logs/%x_%j.err # Redirige les erreurs vers le dossier logs
 #SBATCH --partition=agap_long
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=8
+#SBATCH --cpus-per-task=10
 #SBATCH --mem=40G
 
 # --- Slurm specific environment setup ---
 set -e
 set -u
 
-# Get the folder path from the first argument
-# If no argument is provided, exit with an error
-if [ -z "$1" ]; then
+# --- Process Command Line Arguments ---
+force_blast=false # Default to false
+
+# Get the folder path from the first argument initially
+folder=""
+
+# Parse arguments
+while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+        --force-blast|-f)
+            force_blast=true
+            echo "Force BLAST option enabled. All steps will be re-run."
+            shift # consume argument
+            ;;
+        *) # Positional argument (folder path)
+            if [ -z "$folder" ]; then
+                folder="$1"
+            else
+                echo "Error: Too many arguments. Only one folder path is expected."
+                exit 1
+            fi
+            shift # consume argument
+            ;;
+    esac
+done
+
+# If no folder argument is provided, exit with an error
+if [ -z "$folder" ]; then
     echo "Error: No folder path provided."
+    echo "Usage: $0 [--force-blast|-f] <folder_path>"
     exit 1
 fi
-folder="$1"
 
 # --- Configuration Variables ---
-# RESULTS_FOLDER est maintenant dérivé du 'folder' passé en argument
-# RELATIVE_SCAFOLD_PATH reste le même
 RELATIVE_SCAFOLD_PATH=/02_final_assembly/hap/ragtag_scafold
 
 # --- Load necessary modules ---
@@ -45,13 +68,22 @@ SORTED_FILES_DIR="${CURRENT_SCAFOLD_DIR}/sorted"
 # Define the BLAST results file path early
 BLAST_RESULTS_FILE="${SORTED_FILES_DIR}/${sample_name}_blast_results.tsv"
 
-# --- Conditional Skip for BLAST Steps ---
-if [ -f "$BLAST_RESULTS_FILE" ]; then
+# --- Conditional Execution for BLAST Steps ---
+# A flag to control whether to run the BLAST steps
+run_blast_steps=true
+
+# If force_blast is true, we always run the steps.
+# Otherwise, check if the BLAST results file exists.
+if [ "$force_blast" = true ]; then
+    echo "Force BLAST option enabled. Re-running all steps including BLAST."
+    run_blast_steps=true # Explicitly set to true to ensure re-run
+elif [ -f "$BLAST_RESULTS_FILE" ]; then
     echo "BLAST results file already exists: $BLAST_RESULTS_FILE"
-    echo "Skipping RagtagSorter, BLAST DB creation, and BLASTN. Jumping directly to BLAST analysis."
-    # Jump to the analysis step
-    goto_blast_analysis
-else
+    echo "Skipping RagtagSorter, BLAST DB creation, and BLASTN."
+    run_blast_steps=false # Set the flag to false if file exists and no force option
+fi
+
+if "$run_blast_steps"; then
     # If the directory exists, remove it to ensure a fresh start
     if [ -d "$SORTED_FILES_DIR" ]; then
         echo "Removing existing sorted directory: $SORTED_FILES_DIR"
@@ -67,8 +99,6 @@ else
 
     # --- Step 1: Run RagatagSorter ---
     echo "Running RagatagSorter for: $INPUT_GENOME_GZ"
-    # Ensure RagatagSorter produces M.truncatula.fa and Unknown.fa directly in the ${SORTED_FILES_DIR}
-    # The output path for RagtagSorter should point to SORTED_FILES_DIR
     ~/RagatagSorter "$INPUT_GENOME_GZ" "$CURRENT_SCAFOLD_DIR" -u -s
     echo "RagatagSorter completed for: $folder_name"
 
@@ -88,8 +118,7 @@ else
     echo "BLAST completed successfully. Results saved to: $BLAST_RESULTS_FILE"
 fi
 
-# --- Step 4: Analyze BLAST Results (using a label for goto) ---
-goto_blast_analysis:
+# --- Step 4: Analyze BLAST Results ---
 echo "Analyzing BLAST results for: $BLAST_RESULTS_FILE"
 pixi run python analyzeBlast.py --name "$BLAST_RESULTS_FILE"
 echo "BLAST results analysis completed for: $folder_name"
