@@ -2,10 +2,10 @@
 #SBATCH --job-name=sortRagtag_worker
 #SBATCH --output=logs/%x_%j.out # Redirige la sortie standard vers le dossier logs
 #SBATCH --error=logs/%x_%j.err # Redirige les erreurs vers le dossier logs
-#SBATCH --partition=agap_long
+#SBATCH --partition=agap_bigmem
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=10
-#SBATCH --mem=40G
+#SBATCH --cpus-per-task=20
+#SBATCH --mem=100G
 
 # --- Slurm specific environment setup ---
 set -e

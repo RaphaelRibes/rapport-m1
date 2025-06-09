@@ -46,6 +46,9 @@ for folder in "$RESULTS_FOLDER"/*; do
     fi
 
     folder_name="$(basename "$folder")"
+    if [ "$folder_name" == "F20043_results" ]; then
+        continue
+    fi
     echo "Submitting job for folder: $folder_name ($folder)"
 
     # Submit the worker script for each folder
