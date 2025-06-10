@@ -5,7 +5,7 @@
 #SBATCH --partition=agap_bigmem
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=20
-#SBATCH --mem=100G
+#SBATCH --mem=200G
 
 # --- Slurm specific environment setup ---
 set -e
@@ -114,7 +114,7 @@ if "$run_blast_steps"; then
     # --- Step 3: Run BLASTN ---
     echo "Starting BLAST for query: $SORTED_UNKNOWN_FA against DB: $DB_BASE_NAME"
 
-    blastn -query "$SORTED_UNKNOWN_FA" -db "$DB_BASE_NAME" -out "$BLAST_RESULTS_FILE" -num_threads "$SLURM_CPUS_PER_TASK" -max_target_seqs 10 -outfmt "6 qseqid qlen sseqid slen pident length mismatch gapopen gaps qstart qend sstart send evalue bitscore"
+    blastn -query "$SORTED_UNKNOWN_FA" -db "$DB_BASE_NAME" -out "$BLAST_RESULTS_FILE" -num_threads "$SLURM_CPUS_PER_TASK" -max_target_seqs 20 -outfmt "6 qseqid qlen sseqid slen pident length mismatch gapopen gaps qstart qend sstart send evalue bitscore"
     echo "BLAST completed successfully. Results saved to: $BLAST_RESULTS_FILE"
 fi
 
