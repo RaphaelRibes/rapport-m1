@@ -2,10 +2,9 @@
 #SBATCH --job-name=sortRagtag_worker
 #SBATCH --output=logs/%x_%j.out # Redirige la sortie standard vers le dossier logs
 #SBATCH --error=logs/%x_%j.err # Redirige les erreurs vers le dossier logs
-#SBATCH --partition=agap_bigmem
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=20
-#SBATCH --mem=200G
+#SBATCH --partition=agap_long
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=2G
 
 # --- Slurm specific environment setup ---
 set -e
@@ -50,7 +49,8 @@ RELATIVE_SCAFOLD_PATH=/02_final_assembly/hap/ragtag_scafold
 # --- Load necessary modules ---
 module purge
 module load ncbi-blast/2.6.0+-bin
-echo "BLAST module loaded successfully."
+module load seqkit/2.8.1
+echo "Modules loaded: ncbi-blast/2.6.0+-bin, seqkit/2.8.1"
 
 echo "----------------------------------------------------"
 echo "Processing directory: $folder"
@@ -62,11 +62,18 @@ folder_name="$(basename "$folder")"
 sample_name="${folder_name%%_*}"
 
 # Define common paths for this iteration
+TRUNCAT_NAME="M.truncatula.fa"
+UNKNOWN_NAME="Unknown.fa"
 CURRENT_SCAFOLD_DIR="${folder}${RELATIVE_SCAFOLD_PATH}"
 SORTED_FILES_DIR="${CURRENT_SCAFOLD_DIR}/sorted"
-
-# Define the BLAST results file path early
-BLAST_RESULTS_FILE="${SORTED_FILES_DIR}/${sample_name}_blast_results.tsv"
+INPUT_GENOME_GZ="${CURRENT_SCAFOLD_DIR}/${sample_name}_scafold_hap.fasta.gz"
+SORTED_REFERENCE_FA="${SORTED_FILES_DIR}/${TRUNCAT_NAME}"
+SORTED_UNKNOWN_FA="${SORTED_FILES_DIR}/${UNKNOWN_NAME}"
+SPLITED_FILES_DIR="${SORTED_UNKNOWN_FA}.split"
+UNKNOWN_FASTA_LIST=${SORTED_FILES_DIR}/fasta_list.txt
+DB_BASE_NAME="${SORTED_FILES_DIR}/M.truncatula"
+BLAST_RESULTS_DIR="${SORTED_FILES_DIR}/blast_results"
+BLAST_RESULTS_FILE="${BLAST_RESULTS_DIR}/blast_results.tsv"
 
 # --- Conditional Execution for BLAST Steps ---
 # A flag to control whether to run the BLAST steps
@@ -77,8 +84,8 @@ run_blast_steps=true
 if [ "$force_blast" = true ]; then
     echo "Force BLAST option enabled. Re-running all steps including BLAST."
     run_blast_steps=true # Explicitly set to true to ensure re-run
-elif [ -f "$BLAST_RESULTS_FILE" ]; then
-    echo "BLAST results file already exists: $BLAST_RESULTS_FILE"
+elif [ -f "$BLAST_RESULTS_DIR" ]; then
+    echo "BLAST results file already exists in: $BLAST_RESULTS_DIR"
     echo "Skipping RagtagSorter, BLAST DB creation, and BLASTN."
     run_blast_steps=false # Set the flag to false if file exists and no force option
 fi
@@ -91,10 +98,7 @@ if "$run_blast_steps"; then
     fi
     # Create the sorted directory
     mkdir -p "$SORTED_FILES_DIR"
-
-    INPUT_GENOME_GZ="${CURRENT_SCAFOLD_DIR}/${sample_name}_scafold_hap.fasta.gz"
-    SORTED_REFERENCE_FA="${SORTED_FILES_DIR}/M.truncatula.fa"
-    SORTED_UNKNOWN_FA="${SORTED_FILES_DIR}/Unknown.fa"
+    mkdir -p "$BLAST_RESULTS_DIR"
 
 
     # --- Step 1: Run RagatagSorter ---
@@ -102,10 +106,15 @@ if "$run_blast_steps"; then
     ~/RagatagSorter "$INPUT_GENOME_GZ" "$CURRENT_SCAFOLD_DIR" -u -s
     echo "RagatagSorter completed for: $folder_name"
 
+    # --- Step 1.1: Split Unknown.fa.gz into 80 files ---
+    echo "Splitting Unknown.fa.gz into 80 files"
+    seqkit split -p 100 "$SORTED_UNKNOWN_FA"
+    # Fait une liste des chemins des fichiers créés et les stocke dans un tableau .txt
+    SPLITED_UNKNOWN_FILES=("${SPLITED_FILES_DIR}"/*.fa)
+    printf "%s\n" "${SPLITED_UNKNOWN_FILES[@]}" > "$UNKNOWN_FASTA_LIST"
+
     # --- Step 2: Prepare and Make BLAST Database ---
     echo "Preparing BLAST database for reference: $SORTED_REFERENCE_FA"
-
-    DB_BASE_NAME="${SORTED_FILES_DIR}/M.truncatula"
 
     echo "Creating BLAST database: $DB_BASE_NAME from $SORTED_REFERENCE_FA"
     makeblastdb -in "$SORTED_REFERENCE_FA" -dbtype nucl -out "$DB_BASE_NAME" -title "${folder_name} reference genome" -parse_seqids
@@ -113,13 +122,28 @@ if "$run_blast_steps"; then
 
     # --- Step 3: Run BLASTN ---
     echo "Starting BLAST for query: $SORTED_UNKNOWN_FA against DB: $DB_BASE_NAME"
-
-    blastn -query "$SORTED_UNKNOWN_FA" -db "$DB_BASE_NAME" -out "$BLAST_RESULTS_FILE" -num_threads "$SLURM_CPUS_PER_TASK" -max_target_seqs 20 -outfmt "6 qseqid qlen sseqid slen pident length mismatch gapopen gaps qstart qend sstart send evalue bitscore"
-    echo "BLAST completed successfully. Results saved to: $BLAST_RESULTS_FILE"
+    sbatch --job-name="${sample_name}" \
+        --partition=agap_long \
+        --cpus-per-task=2 \
+        --array=0-99 \
+        --output=logs/blast_%A_%a.out \
+        --error=logs/blast_%A_%a.err \
+        blastit.sh "$UNKNOWN_FASTA_LIST" "$DB_BASE_NAME" "$BLAST_RESULTS_DIR"
+    echo "BLASTN submitted for: $folder_name. Results will be saved to: $BLAST_RESULTS_DIR"
+    # Wait for the BLAST job to complete
+    while squeue -u "$USER" | grep -q "${sample_name}"; do
+        echo "Waiting for BLAST job to complete..."
+        # Show how many jobs are completed / running
+        squeue -u "$USER" | grep -c "${sample_name}" | xargs echo "Current BLAST jobs running:"
+        sleep 3600 # Wait for 1 hour before checking again
+    done
+    echo "BLAST completed successfully. Results saved to: $BLAST_RESULTS_DIR"
 fi
 
 # --- Step 4: Analyze BLAST Results ---
-echo "Analyzing BLAST results for: $BLAST_RESULTS_FILE"
+echo "Analyzing BLAST results for: $BLAST_RESULTS_DIR"
+# Combine all the .tsv files into one
+cat "${BLAST_RESULTS_DIR}"/*.tsv > "$BLAST_RESULTS_FILE"
 pixi run python analyzeBlast.py --name "$BLAST_RESULTS_FILE"
 echo "BLAST results analysis completed for: $folder_name"
 
