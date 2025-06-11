@@ -15,6 +15,7 @@ OUTPUT_FILE=$3
 
 # Liste des fichiers
 FILE=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "$FASTA_LIST_FILE")
+echo "Processing file: $FILE"
 
 blastn -query "$FILE" \
   -db "$DB_NAME" \

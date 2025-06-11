@@ -108,7 +108,7 @@ if "$run_blast_steps"; then
 
     # --- Step 1.1: Split Unknown.fa.gz into 80 files ---
     echo "Splitting Unknown.fa.gz into 80 files"
-    seqkit split -p 100 "$SORTED_UNKNOWN_FA"
+    seqkit split -p 80 --quiet "$SORTED_UNKNOWN_FA"
     # Fait une liste des chemins des fichiers créés et les stocke dans un tableau .txt
     SPLITED_UNKNOWN_FILES=("${SPLITED_FILES_DIR}"/*.fa)
     printf "%s\n" "${SPLITED_UNKNOWN_FILES[@]}" > "$UNKNOWN_FASTA_LIST"
@@ -122,10 +122,11 @@ if "$run_blast_steps"; then
 
     # --- Step 3: Run BLASTN ---
     echo "Starting BLAST for query: $SORTED_UNKNOWN_FA against DB: $DB_BASE_NAME"
+    num_files=$(wc -l < "$UNKNOWN_FASTA_LIST")-1
     sbatch --job-name="${sample_name}" \
         --partition=agap_long \
         --cpus-per-task=2 \
-        --array=0-99 \
+        --array=0-$num_files \
         --output=logs/blast_%A_%a.out \
         --error=logs/blast_%A_%a.err \
         blastit.sh "$UNKNOWN_FASTA_LIST" "$DB_BASE_NAME" "$BLAST_RESULTS_DIR"
