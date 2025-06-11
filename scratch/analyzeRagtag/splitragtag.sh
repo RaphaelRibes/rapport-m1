@@ -80,35 +80,25 @@ BLAST_RESULTS_FILE="${BLAST_RESULTS_DIR}/blast_results.tsv"
 run_blast_steps=true
 
 # If force_blast is true, we always run the steps.
-# Otherwise, check if the BLAST results file exists.
+# Otherwise, check if the BLAST results directory exists.
 if [ "$force_blast" = true ]; then
     echo "Force BLAST option enabled. Re-running all steps including BLAST."
     run_blast_steps=true # Explicitly set to true to ensure re-run
-elif [ -f "$BLAST_RESULTS_DIR" ]; then
-    echo "BLAST results file already exists in: $BLAST_RESULTS_DIR"
+elif [ -d "$BLAST_RESULTS_DIR" ]; then
+    echo "BLAST results directory already exists in: $BLAST_RESULTS_DIR"
     echo "Skipping RagtagSorter, BLAST DB creation, and BLASTN."
-    run_blast_steps=false # Set the flag to false if file exists and no force option
+    run_blast_steps=false # Set the flag to false if directory exists and no force option
 fi
 
 if "$run_blast_steps"; then
-    # If the directory exists, remove it to ensure a fresh start
-    if [ -d "$SORTED_FILES_DIR" ]; then
-        echo "Removing existing sorted directory: $SORTED_FILES_DIR"
-        rm -rf "$SORTED_FILES_DIR"
-    fi
-    # Create the sorted directory
-    mkdir -p "$SORTED_FILES_DIR"
-    mkdir -p "$BLAST_RESULTS_DIR"
-
-
     # --- Step 1: Run RagatagSorter ---
     echo "Running RagatagSorter for: $INPUT_GENOME_GZ"
     ~/RagatagSorter "$INPUT_GENOME_GZ" "$CURRENT_SCAFOLD_DIR" -u -s
     echo "RagatagSorter completed for: $folder_name"
 
-    # --- Step 1.1: Split Unknown.fa.gz into 80 files ---
-    echo "Splitting Unknown.fa.gz into 80 files"
-    seqkit split -p 80 --quiet "$SORTED_UNKNOWN_FA"
+    # --- Step 1.1: Split Unknown.fa.gz ---
+    echo "Splitting Unknown.fa.gz"
+    seqkit split -p 100 --quiet "$SORTED_UNKNOWN_FA"
     # Fait une liste des chemins des fichiers créés et les stocke dans un tableau .txt
     SPLITED_UNKNOWN_FILES=("${SPLITED_FILES_DIR}"/*.fa)
     printf "%s\n" "${SPLITED_UNKNOWN_FILES[@]}" > "$UNKNOWN_FASTA_LIST"
@@ -122,7 +112,9 @@ if "$run_blast_steps"; then
 
     # --- Step 3: Run BLASTN ---
     echo "Starting BLAST for query: $SORTED_UNKNOWN_FA against DB: $DB_BASE_NAME"
-    num_files=$(wc -l < "$UNKNOWN_FASTA_LIST")-1
+    mkdir -p "$BLAST_RESULTS_DIR" # This line will create the directory if run_blast_steps is true
+    num_files=$(($(wc -l < "$UNKNOWN_FASTA_LIST") - 1))
+    echo "Number of files to process: $num_files"
     sbatch --job-name="${sample_name}" \
         --partition=agap_long \
         --cpus-per-task=2 \
