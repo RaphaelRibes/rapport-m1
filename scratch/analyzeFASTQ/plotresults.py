@@ -22,7 +22,7 @@ def collect_data_from_folders(folder_list):
 
 if __name__ == "__main__":
     samples = ["ESP099", "F11018", "F11023", "F20043", "F20089", "F34065", "F66014", "F66027"]
-    folder_list = [f"/storage/simple/users/USER/work_agap/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS/{sample}/analysis/genometools"
+    folder_list = [f"/storage/simple/users/USER/work_agap/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS/analyses/{sample}/genometools"
                    for sample in samples]
     data = collect_data_from_folders(folder_list)
 
@@ -63,7 +63,7 @@ if __name__ == "__main__":
     for sample in tqdm(samples, desc="Plotting world domination"):
         areatxt += " - " + sample + "\n"
 
-        with open(f"/storage/simple/users/USER/work_agap/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS/{sample}/analysis/{sample}_k21-main.mx", 'r') as f:
+        with open(f"/storage/simple/users/USER/work_agap/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS/analyses/{sample}/{sample}_k21-main.mx", 'r') as f:
             lines = f.readlines()
 
         matrix = []
