@@ -199,7 +199,15 @@ fi
 # 5. kat plot spectra-cn
 run_kat_plot() {
     echo "$1" | tee -a "$LOG_FILE"
-    kat plot spectra-cn -x 200 -o "$KAT_PLOT_OUTPUT" "$KAT_MATRIX_INPUT" >> "$LOG_FILE" 2>&1
+    # Vérifier si l'option --dump est disponible pour kat plot spectra-cn
+    if kat plot spectra-cn --help 2>&1 | grep --quiet "--dump"; then
+        echo "L'option --dump est disponible pour kat plot spectra-cn. Exportation des données..." | tee -a "$LOG_FILE"
+        kat plot spectra-cn -x 200 -o "$KAT_PLOT_OUTPUT" --dump "$KAT_DATA_OUTPUT" "$KAT_MATRIX_INPUT" >> "$LOG_FILE" 2>&1
+    else
+        echo "L'option --dump n'est pas disponible pour kat plot spectra-cn dans cette version." | tee -a "$LOG_FILE"
+        echo "Pour récupérer les points des courbes, il faudra analyser le fichier '$HISTO_OUTPUT' en Python." | tee -a "$LOG_FILE"
+        kat plot spectra-cn -x 200 -o "$KAT_PLOT_OUTPUT" "$KAT_MATRIX_INPUT" >> "$LOG_FILE" 2>&1
+    fi
     status=$?
     if [ $status -ne 0 ]; then
         echo "Erreur : kat plot spectra-cn a échoué (status $status)" | tee -a "$LOG_FILE"

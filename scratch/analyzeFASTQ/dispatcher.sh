@@ -38,7 +38,7 @@ for folder in /storage/replicated/cirad/projects/project/study/01_raw_data/01_pr
             --output="$folder/analysis/${base_name}_analysis.log" \
             --error="$folder/analysis/${base_name}_analysis.err" \
             --cpus-per-task=10 \
-            --mem=50G \
+            --mem=100G \
             --job-name="$base_name" \
             /lustre/USER/analyzeFASTQ/analyzeFASTQ.sh "$folder" "$OVERWRITE"
     fi
