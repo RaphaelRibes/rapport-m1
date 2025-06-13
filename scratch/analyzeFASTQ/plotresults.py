@@ -21,32 +21,40 @@ def collect_data_from_folders(folder_list):
     return data
 
 if __name__ == "__main__":
+    # List of sample identifiers to be analyzed
     samples = ["ESP099", "F11018", "F11023", "F20043", "F20089", "F34065", "F66014", "F66027"]
-    folder_list = [f"/storage/simple/users/USER/work_agap/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS/analyses/{sample}/genometools"
-                   for sample in samples]
+
+    # Construct a list of folder paths for each sample's genometools output
+    folder_list = [
+        f"/storage/simple/users/USER/work_agap/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS/analyses/{sample}/genometools"
+        for sample in samples
+    ]
+
+    # Collect contig length data and individual counts from each folder
     data = collect_data_from_folders(folder_list)
 
-    # Use seaborn for a more visually appealing style
+    # Set seaborn style for better plot aesthetics
     sns.set_style("whitegrid")
-    plt.figure(figsize=(10, 6)) # Adjust figure size for better readability
+    plt.figure(figsize=(10, 6))
 
-    # Create the violin plot using seaborn
+    # Create a violin plot of contig length distributions for each sample
     sns.violinplot(
         data=[data[folder]["contig_len"] for folder in folder_list],
-        inner="quartile", # Show quartile lines within the violins
-        palette="viridis", # A visually appealing color palette
-        cut=0, # No extension of the violin beyond the data range
+        inner="quartile",  # Show quartile lines within the violins
+        palette="viridis",  # Use a visually appealing color palette
+        cut=0,  # Do not extend the violin beyond the data range
     )
 
-    plt.xticks(range(len(samples)), samples, ha="right") # Rotate and align x-axis labels
-    plt.ylabel("Depth", fontsize=12) # More descriptive y-axis label with fontsize
-    plt.tight_layout() # Adjust layout to prevent labels from overlapping
-    sns.despine() # Remove top and right spines for a cleaner look
+    plt.xticks(range(len(samples)), samples, ha="right")  # Set x-axis labels to sample names
+    plt.ylabel("Depth", fontsize=12)  # Set y-axis label
+    plt.tight_layout()  # Adjust layout to prevent overlap
+    sns.despine()  # Remove top and right plot spines
 
+    # Save the violin plot to a file
     plt.savefig("contig_length_distribution.png", dpi=300)
     plt.close()
 
-    # Make a boxplot
+    # Create a boxplot of contig length distributions for each sample
     plt.figure(figsize=(10, 6))
     sns.boxplot(
         data=[data[folder]["contig_len"] for folder in folder_list],
@@ -56,18 +64,28 @@ if __name__ == "__main__":
     plt.ylabel("Depth", fontsize=12)
     plt.tight_layout()
     sns.despine()
+
+    # Save the boxplot to a file
     plt.savefig("contig_length_distribution_boxplot.png", dpi=300)
     plt.close()
 
+    # Initialize a string to store area under curve results
     areatxt = "Area under curve:\n"
+
+    # For each sample, plot k-mer multiplicity curves and compute area under the curve
     for sample in tqdm(samples, desc="Plotting world domination"):
         areatxt += " - " + sample + "\n"
 
-        with open(f"/storage/simple/users/USER/work_agap/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS/analyses/{sample}/{sample}_k21-main.mx", 'r') as f:
+        # Read the k-mer matrix file for the current sample
+        with open(
+            f"/storage/simple/users/USER/work_agap/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS/analyses/{sample}/{sample}_k21-main.mx",
+            'r'
+        ) as f:
             lines = f.readlines()
 
         matrix = []
 
+        # Parse the matrix, skipping comment lines
         for line in lines:
             if line.startswith('#'):
                 continue
@@ -78,8 +96,8 @@ if __name__ == "__main__":
         matrix = matrix.astype(int)
         x_values = np.arange(matrix.shape[0])
 
-        # Plot the first 6 columns of the matrix where each columns is a curve, each row is a datapoint
         plt.figure(figsize=(5, 5))
+        # Plot the first three columns of the matrix and compute their area under the curve
         for i in range(3):
             plt.plot(matrix[3:, i], label=f'X{i}')
             area = np.trapezoid(matrix[:, i], x_values)
@@ -91,6 +109,7 @@ if __name__ == "__main__":
         plt.legend()
         plt.grid()
         plt.tight_layout()
+        # Save the k-mer plot for the current sample
         plt.savefig(f"{sample}.png", dpi=300)
         areatxt += "\n"
         plt.close()
