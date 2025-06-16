@@ -135,8 +135,14 @@ fi
 
 # --- Step 4: Analyze BLAST Results ---
 echo "Analyzing BLAST results for: $BLAST_RESULTS_DIR"
-# Combine all the .tsv files into one
-cat "${BLAST_RESULTS_DIR}"/*.tsv > "$BLAST_RESULTS_FILE"
+# Combine all the .tsv files into one if it does not already exist
+if [ ! -f "$BLAST_RESULTS_FILE" ]; then
+    echo "Combining BLAST results into: $BLAST_RESULTS_FILE"
+    cat "${BLAST_RESULTS_DIR}"/*.tsv > "$BLAST_RESULTS_FILE"
+else
+    echo "BLAST results file already exists: $BLAST_RESULTS_FILE. Skipping combination."
+fi
+
 pixi run python analyzeBlast.py --name "$BLAST_RESULTS_FILE"
 echo "BLAST results analysis completed for: $folder_name"
 
