@@ -3,6 +3,7 @@ import os
 import argparse
 import numpy as np
 from matplotlib import pyplot as plt
+from tqdm.auto import tqdm # Keep tqdm if you want progress bars for plotting
 
 def deduplicate_blast_results(df, name):
     # Here we call q_start s and q_end e
@@ -48,7 +49,7 @@ def deduplicate_blast_results(df, name):
     # Save the deduplicated DataFrame to a new TSV file
     df_deduplicated_final.to_csv(name.replace('.tsv', '_deduplicated.tsv'), sep='\t', index=False)
 
-def summarize_blast_results(df, name):
+def summarize_blast_results(df_dedup, name): # Changed df to df_dedup for clarity based on main
     summary = {
         'query': [],
         'q_start': [],
@@ -76,8 +77,8 @@ def summarize_blast_results(df, name):
                     subject_df['s_end'],
                     subject_df['identity']
             ):
-                coverage = (q_end - q_start + 1) / s_len * 100
-                query_coverage = (q_end - q_start + 1) / q_len * 100
+                coverage = (abs(q_end - q_start) + 1) / s_len * 100 # Use abs for coverage calculation
+                query_coverage = (abs(q_end - q_start) + 1) / q_len * 100 # Use abs for query_coverage
                 summary['query'].append(query)
                 summary['q_start'].append(q_start)
                 summary['q_end'].append(q_end)
@@ -105,47 +106,113 @@ if __name__ == "__main__":
     df = pd.read_csv(name, sep='\t', header=None,
                      names=['query', 'qlen', 'subject', 'slen', 'identity', 'length', 'mismatches', 'gap_opens', 'gaps',
                             'q_start', 'q_end', 's_start', 's_end', 'evalue', 'bit_score'])
-    print(df.shape)
-    if not os.path.exists(name.replace('.tsv', '_deduplicated.tsv')):
+    print(f"Original data shape: {df.shape}")
+
+    deduplicated_file = name.replace('.tsv', '_deduplicated.tsv')
+    if not os.path.exists(deduplicated_file):
         deduplicate_blast_results(df, name)
 
-    df_dedup = pd.read_csv(name.replace('.tsv', '_deduplicated.tsv'), sep='\t')
-    print(df_dedup.shape)
+    df_dedup = pd.read_csv(deduplicated_file, sep='\t')
+    print(f"Deduplicated data shape: {df_dedup.shape}")
 
-    if not os.path.exists(name.replace('.tsv', '_summary.tsv')):
+    summary_file = name.replace('.tsv', '_summary.tsv')
+    if not os.path.exists(summary_file):
         summarize_blast_results(df_dedup, name)
-    summary_df = pd.read_csv(name.replace('.tsv', '_summary.tsv'), sep='\t')
-    print(summary_df.shape)
 
-    folder = os.path.dirname(name)
-    stats_truncatula = pd.read_csv(f"{folder}/stats-truncatula.tsv", sep="\t", header=None, names=['chromosome', 'length', 'proportion'])
+    summary_df = pd.read_csv(summary_file, sep='\t')
+    print(f"Summary data shape: {summary_df.shape}")
 
-    for subject in summary_df['subject'].unique():
-        subject_df = summary_df[summary_df['subject'] == subject]
-        subject_clean = subject.split('_')[0]
+    # Ensure summary_df is not empty before proceeding
+    if summary_df.empty:
+        print("Summary DataFrame is empty. No plots will be generated.")
+    else:
+        # Get the folder name from the input file path
+        folder = os.path.dirname(name)
+        if not folder: # If no directory is in 'name', it's in the current directory
+            folder = "."
 
-        size = stats_truncatula[stats_truncatula['chromosome'] == subject_clean]['length'].values[0]
-        chromosome = np.zeros(size, dtype=int)
-        for _, row in subject_df.iterrows():
-            chromosome[row['s_start']:row['s_end']] += 1
+        stats_truncatula = pd.read_csv("/lustre/USER/analyzeRagtag/ref/sorted/stats-truncatula.tsv", sep="\t", header=None,
+                                       names=['chromosome', 'length', 'proportion'])
 
-        plt.figure(figsize=(10, 5))
-        plt.hist(
-            np.arange(size),
-            weights=chromosome/1000,
-            bins=1000,
-            color='blue',
-            alpha=0.7,
-            label=f"Coverage of {subject}"
-        )
-        subject_clean = subject_clean.replace("MtrunA17", "").replace("Chr", "chromosome_").replace("CP", "chloroplast_").replace("MT", "mitochondria_")
-        plt.title(f"Coverage of {subject_clean}")
-        plt.xlabel("Position")
-        plt.ylabel("Coverage")
-        plt.tight_layout()
-        # Remove the splines
-        plt.grid(False)
-        plt.xlim(0, size)
-        print(f"{folder}/{subject_clean}_coverage.png")
-        plt.savefig(f"{folder}/{subject_clean}_coverage.png", dpi=300)
-        plt.close()
+        for subject in summary_df['subject'].unique():
+            subject_df = summary_df[summary_df['subject'] == subject]
+            if subject_df.empty:
+                print(f"No data for subject {subject} after filtering. Skipping plot.")
+                continue
+
+            subject_clean = subject.split('_')[0]
+
+            # Ensure subject_clean is found in stats_truncatula
+            matching_stats = stats_truncatula[stats_truncatula['chromosome'] == subject_clean]
+            if matching_stats.empty:
+                print(f"No length information found for {subject_clean} in stats-truncatula.tsv. Skipping plot.")
+                continue
+            size = matching_stats['length'].values[0]
+
+            chromosome = np.zeros(size, dtype=int)
+
+            for _, row in subject_df.iterrows():
+                s1 = int(row['s_start'])
+                s2 = int(row['s_end'])
+
+                # Convert 1-based inclusive coordinates to 0-based, exclusive-end slice
+                # e.g., 1-10 (1-based) -> 0-10 (0-based slice)
+                actual_start_index = min(s1, s2) - 1
+                actual_end_index = max(s1, s2)
+
+                # Clip to array bounds to prevent errors and ensure valid slice
+                actual_start_index = max(0, actual_start_index)
+                actual_end_index = min(size, actual_end_index)  # size is len(chromosome)
+
+
+                if actual_start_index < actual_end_index:  # Ensure the slice is valid and non-empty
+                    chromosome[actual_start_index:actual_end_index] += 1
+
+            # Check if chromosome array has any non-zero values before plotting
+            if np.sum(chromosome) == 0:
+                print(f"Chromosome coverage array for {subject} is all zeros. Plot may appear empty.")
+
+            # Find where coverage is greater than 0
+            is_covered = chromosome > 0
+
+            # Pad with False at both ends to correctly detect segments at the very start or end
+            padded_is_covered = np.concatenate(([False], is_covered, [False]))
+
+            # Calculate the difference between adjacent elements.
+            # A change from False to True (0 to 1) results in +1 (start of a segment).
+            # A change from True to False (1 to 0) results in -1 (end of a segment).
+            diff_is_covered = np.diff(padded_is_covered.astype(np.int8))
+
+            # Start indices are where the difference is 1.
+            # These are 0-based indices into the original 'chromosome' array.
+            start_indices = np.where(diff_is_covered == 1)[0]
+
+            # End indices are where the difference is -1.
+            # These are 0-based, exclusive-end indices (i.e., they point to the position *after* the segment ends).
+            end_indices = np.where(diff_is_covered == -1)[0]
+
+            # Reconstruct the 'ranges' list. Each element of 'ranges' will be a list
+            # containing all indices for a contiguous covered segment.
+            ranges = [list(range(s, e)) for s, e in zip(start_indices, end_indices)]
+
+            plt.figure(figsize=(10, 1))
+            for r in tqdm(ranges):
+                plt.plot(range(r[0], r[-1] + 1), np.ones(len(r)), color='blue', linewidth=5)
+
+            plot_title_subject = subject_clean.replace(
+                "MtrunA17", "").replace(
+                "Chr", "chromosome_").replace(
+                "CP", "chloroplast").replace(
+                "MT", "mitochondria")
+            plt.title(f"Coverage of {plot_title_subject}")
+            plt.xlabel("Position (bp)")
+            plt.tight_layout()
+            plt.grid(False)
+            plt.xlim(0, size)
+            # remove y ticks
+            plt.yticks([])
+            plt.gca().spines['top'].set_visible(False)
+            plt.gca().spines['right'].set_visible(False)
+            plt.gca().spines['left'].set_visible(False)
+            plt.savefig(os.path.join(folder, f"{plot_title_subject}_coverage.png"), dpi=300)
+            plt.close()
