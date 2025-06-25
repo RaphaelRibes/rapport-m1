@@ -1,11 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=single_fastq_analysis # Nom de base, sera personnalisé par le script de soumission
 #SBATCH --partition=agap_bigmem
+#SBATCH --output=logs/%x-%j.out # Fichier de sortie standard
+#SBATCH --error=logs/%x-%j.err  # Fichier d'erreur standard
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=5 # Demande 10 CPUs pour cette analyse unique
-#SBATCH --mem=50G          # Demande 10G RAM pour cette analyse unique
-#SBATCH --output=%x-%j.out # Fichiers de sortie/erreur par défaut (nomjob-idjob.out/err)
-#SBATCH --error=%x-%j.err  # Peuvent être redéfinis lors de la soumission
 
 # Vérifier si le chemin du dossier a été fourni
 if [ -z "$1" ]; then
@@ -28,8 +26,7 @@ KMER_SIZE=21 # Taille des k-mers
 PLOIDY=2     # Ploïdie attendue pour GenomeScope
 
 # Chemin COMPLET et FIXE vers le fichier du génome haploïde de référence pour KAT comp
-HAP_INPUT_PATH=/storage/replicated/cirad_users/USER/results/"$BASE_NAME"_results/02_final_assembly/hap1/"$BASE_NAME"_final_hap1.fasta.gz
-# --- Fin des modifications utilisateur nécessaires ---
+HAP_INPUT_PATH=/storage/replicated/cirad/projects/project/study/02_results/03_results_on_assembly/01_assemblies/"$BASE_NAME"_final_hap.fasta.gz
 
 THREADS=$SLURM_CPUS_PER_TASK # Utilise les CPUs alloués par SLURM
 INPUT_READS_PATTERN="$FOLDER_PATH/*.fastq.gz" # Pattern pour trouver les reads
