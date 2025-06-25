@@ -11,8 +11,11 @@ while getopts "oc" flag; do
   esac
 done
 
+RAW_FASTQS=/storage/replicated/cirad/projects/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS
+OUTPUTDIR=$RAW_FASTQS/analyses
+
 # For each folders in /lustre/USER/GenomAsm4pg/results
-for folder in /storage/replicated/cirad/projects/project/study/01_raw_data/01_preliminary_data/RAW_FASTQS/*; do
+for folder in $RAW_FASTQS/*; do
     # Check if the folder is a directory
     if [ -d "$folder" ]; then
         # Extract the base name of the folder
@@ -20,7 +23,7 @@ for folder in /storage/replicated/cirad/projects/project/study/01_raw_data/01_pr
         mkdir -p "$folder/analysis"
 
         # If the name is stats, skip it
-        if [ "$base_name" == "stats" ]; then
+        if [ "$base_name" == "stats" ] || [ "$base_name" == "test" ] || [ "$base_name" == "analyses" ]; then
             echo "Skipping folder: $base_name"
             continue
         fi
@@ -41,5 +44,7 @@ for folder in /storage/replicated/cirad/projects/project/study/01_raw_data/01_pr
             --mem=100G \
             --job-name="$base_name" \
             /lustre/USER/analyzeFASTQ/analyzeFASTQ.sh "$folder" "$OVERWRITE"
+
+        echo "Submitted analysis for $(basename "$folder")"
     fi
 done
