@@ -53,9 +53,20 @@ for folder in "$RESULTS_FOLDER"/*; do
 
     # Submit the worker script for each folder
     # Pass the full path to the folder AND the --force-blast option if it was set
-    sbatch "$WORKER_SCRIPT" "$force_blast_option" "$folder"
+    sbatch "$WORKER_SCRIPT" "$force_blast_option" "$folder" \
+        --job-name="ART_$folder_name"
 
     echo "Job submitted for: $folder_name"
 done
 
 echo "All jobs submitted!"
+
+# Wait for all jobs to finish
+echo "Waiting for all jobs to finish..."
+while squeue -u "$USER" | grep -q "ART_"; do
+    echo "Waiting for all jobs to finish..."
+    sleep 3600
+done
+
+pixi run python /lustre/USER/analyzeRagtag/global_plot.py
+echo "All jobs completed. Global plot generated."

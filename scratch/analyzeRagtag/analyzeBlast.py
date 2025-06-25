@@ -3,7 +3,8 @@ import os
 import argparse
 import numpy as np
 from matplotlib import pyplot as plt
-from tqdm.auto import tqdm # Keep tqdm if you want progress bars for plotting
+from tqdm.auto import tqdm
+import json
 
 def deduplicate_blast_results(df, name):
     # Here we call q_start s and q_end e
@@ -134,6 +135,8 @@ if __name__ == "__main__":
         stats_truncatula = pd.read_csv("/lustre/USER/analyzeRagtag/ref/sorted/stats-truncatula.tsv", sep="\t", header=None,
                                        names=['chromosome', 'length', 'proportion'])
 
+        found = {c: [] for c in stats_truncatula['chromosome'].unique()}
+
         for subject in summary_df['subject'].unique():
             subject_df = summary_df[summary_df['subject'] == subject]
             if subject_df.empty:
@@ -194,6 +197,7 @@ if __name__ == "__main__":
             # Reconstruct the 'ranges' list. Each element of 'ranges' will be a list
             # containing all indices for a contiguous covered segment.
             ranges = [list(range(s, e)) for s, e in zip(start_indices, end_indices)]
+            found[subject_clean] = ranges
 
             plt.figure(figsize=(10, 1))
             for r in tqdm(ranges):
@@ -216,3 +220,6 @@ if __name__ == "__main__":
             plt.gca().spines['left'].set_visible(False)
             plt.savefig(os.path.join(folder, f"{plot_title_subject}_coverage.png"), dpi=300)
             plt.close()
+
+            with open(f"{os.path.join(folder, plot_title_subject)}_coverage.json", 'w') as f:
+                json.dump(ranges, f, indent=2)
