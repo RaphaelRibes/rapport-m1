@@ -64,7 +64,7 @@ def pool1(out_path, stats_dico, skip_if_exists=False):
         with open(f"{out_path}/stats/pool1_{run}_stats.txt", "w") as f:
             f.write(make_stats(stats))
 
-        stats_dico[f"pool1 {run}"] = stats
+        stats_dico[f"pool 1 {run}"] = stats
 
 def pool(n_pool, out_path, stats_dico, skip_if_exists=False):
     pool_data = pd.read_csv(f"links/pool{n_pool}.tsv", sep="\t")
@@ -142,3 +142,16 @@ if __name__ == "__main__":
     ax.set_title("Yield of each pool")
     plt.tight_layout()
     plt.savefig(f"{out_path}/stats/yield_boxplot.png", dpi=300)
+
+    df = {
+        "pool": [],
+        "sample": [],
+    }
+
+    for pool in stats_dico.keys():
+        for sample in stats_dico[pool]["sample"]:
+            df["pool"].append(pool.replace("pool ", ""))
+            df["sample"].append(sample.replace("ESP99", "ESP099"))
+
+    df = pd.DataFrame(df)
+    df.to_csv(f"{out_path}/stats/whos_in_the_flowell.tsv", sep="\t", index=False)
