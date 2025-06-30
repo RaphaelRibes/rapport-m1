@@ -1,92 +1,45 @@
 \section{Introduction}\label{sec:introduction}
 
-\textit{Medicago truncatula}, constitue aujourd'hui un modèle de référence de la famille des \textit{Fabaceae} (Légumineuses) grâce à son génome diploïde relativement compact d'environ 450 Mb\cite{Siol2007}.
-Originaire du bassin méditerranéen s'est également répandue dans d'autres régions, telles que l'Australie, où elle est utilisée comme plante fourragère.
-Elle est aussi utilisée comme engrais vert grâce à sa symbiose avec des bactéries du genre \textit{Rhizobium} fixatrices d’azote atmosphérique.
+\textit{Medicago truncatula}, constitue aujourd'hui un modèle de référence de la famille des \textit{Fabaceae} (Légumineuses) grâce à son génome diploïde relativement compact d'environ 420 Mb\cite{Siol2007}.
+Originaire du bassin méditerranéen s'est également répandue dans d'autres régions, telles que l'Australie.
+Elle est utilisée comme engrais vert grâce à sa symbiose avec des bactéries du genre \textit{Rhizobium} fixatrices d’azote atmosphérique.
 Adaptée aux milieux ouverts, elle est considérée comme une espèce pionnière, c'est-à-dire qu'elle fait partie des premières formes de vie qui colonisent ou recolonisent un espace écologique.
 Elle est en revanche peu résistante à la concurrence végétale, ce qui entraîne la formation de populations souvent éphémères.\\
 
-Dans chaque population, un individu a été prélevé pour être séquencé \textit{long-read} avec la technologie \texttt{PACBIO}\texttrademark\space et 20 autres en \textit{short-read} avec la technologie \texttt{Illumina}\texttrademark.
-\begin{table}[H]
-\centering
-\begin{tabular}{|p{0.14\textwidth}|p{0.14\textwidth}|p{0.14\textwidth}|p{0.13\textwidth}|p{0.33\textwidth}|}
-\hline
-\textbf{Population} & \textbf{Taille} & \textbf{Diversité} & \textbf{Taux d'autofécondation} & \textbf{Remarques} \\
-\hline
-Narbonne & Grande & Forte & Intermédiaire & - \\
-\hline
-Moulin Matei & Grande & Forte & Fort & Hétérosis en intra-pop (Josselin) \\
-\hline
-ESP099 & Non précisée & Moyenne & Faible & Dépression en croisement intra-pop \\
-\hline
-Salagou & Petite & Faible & Plutôt fort  & Bordure d’aire \\
-\hline
-F20043 & Petite & Faible & Fort & Petite dépression intra-pop F2 \\
-\hline
-Salse & Non précisée & Faible et forte & Faible & - \\
-\hline
-Durban & Continue & Faible & Non précisé & Bord de vigne + friche \\
-\hline
-Banyuls & Patchs & Forte & Non précisé & Bord de champs, sol schisteux \\
-\hline
-\end{tabular}
-\caption{Résumé des caractéristiques des différentes populations (sans code)}\label{tab:table}
-\end{table}
-
-Ce séquençage a été réalisé par la plateforme \texttt{GENTYANE} de l'\textit{Institut National de Recherche pour l'Agriculture, l'Alimentation et l'Environnement} (INRAE) de Clermont-Ferrand.
-Les données de séquençage \textit{long-read} sont utilisées pour assembler un génome de référence pour chaque population.
-Le séquençage \textit{short-read} est ensuite mappé sur ces génomes de référence pour estimer le taux d’hétérozygotie résiduelle.\\
-
 \noindent Avec un taux d’autofécondation situé entre 0,9 et 1, \textit{M. truncatula} est considérée comme autogame.
 Autrement dit que plus de 90\% des graines produites proviennent de la fécondation des ovules par le pollen de la même plante.
-Cette autofécondation a pour effet direct de diminuer la proportion d'hétérozygotes dans la population.
-Malgré son mode de reproduction, \textit{M. truncatula} présente néanmoins une certaine hétérozygotie.
-Cette dernière est la résultante d'une allogamie ponctuelle, c'est pour celà qu'elle est appelée hétérozygotie résiduelle.\\
 
-Pour mieux comprendre l'impact de cette autofécondation sur la diversité génétique, nous allons nous intéresser au modèle de Wright-Fisher.
-On considère une population d'individus hermaphrodites de taille constante $N$ avec les allènes A de fréquence $p$ et a de fréquence $q$ où $q=1-p$.
-La fraction de descendants de cette population issus d'autofécondation est noté $s$ et $1-s$ pour l'allofécondation.
-Le modèle de Wright-Fisher admet que les générations sont non chevauchantes et que les allèles A et a sont pris au hasard dans la population.
-Il assume aussi que chaque individu participe à la piscine génétique de manière égale.
-En donnant autant de restrictions à ce modèle, il permet de décrire comment la fréquence allélique, en particulier dans des petites populations, fluctue d'une génération à l'autre par chance.
-Le but est de définir une taille efficace d'une population ($N_e$) qui permettrait d'établir un même niveau de dérive génétique que dans une population de taille $N$.
-Contrairement au consensus sur la taille de la population, la taille efficace prend en compte un sexe ratio inégal et une taille variable.
+\noindent
+\begin{minipage}[c]{0.5\textwidth}
+    \begin{figure}[H]
+        \centering
+        \resizebox{\textwidth}{!}{\input{images/autof.tikz}}
+        \caption{\noindent Autofécondation chez \textit{Medicago truncatula}.}
+        \label{fig:autof}
+    \end{figure}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.45\textwidth}
+    Si l'on part d'un individu hétérozygote pour deux allèles fictifs A et a, l'autofécondation va produire une descendance composée de 50\% d'homozygotes, 50\% d'hétérozygotes (\autoref{fig:autof}).
+    Cette autofécondation a pour effet direct de diminuer par deux la proportion d'hétérozygotes dans la population à chaque génération.
+    Malgré son mode de reproduction, \textit{M. truncatula} présente néanmoins une certaine hétérozygotie.
+    Cette dernière est la résultante d'évènement d'allogamie ponctuelle.
+    Mais ces rares évènements sont directement enseveli sous des reproductions autogames, rendant cette hétérozygotie résiduelle.
+\end{minipage}
+\vspace{1em}
 
-\noindent Due à une présence d'autofécondation, on introduit le paramètre $F_{is}$ représentant le déficit d'hétérozygotie comparée à une population entièrement allofécondante.
-Ce paramètre prend pour valeur à l'équilibre $F_{is} = \frac{s}{2-s}$.
-\newtcbtheorem[auto counter,number within=section]{theo}%
-  {Theorem}{fonttitle=\bfseries\upshape, fontupper=\slshape,
-     arc=0mm, colback=blue!5!white,colframe=blue!75!black}{theorem}
-
-\begin{theo}{Taille Efficace d'une Population ($N_e$)}{TEP}
-    La taille efficace d'une population est la taille d'une population idéale évoluant sous le modèle de Wright-Fisher.
-    Cette dernière devrait montrer un taux de dérive génétique identique à celui d'une population réelle.
-    Elle est définie par la formule suivante :
-    \begin{equation*}
-        \tcbhighmath{N_e=\frac{N}{1+F_{is}}}\label{eq:Ne}
-    \end{equation*}
-
-    \centering
-    Étant donné que $0 \leq s \leq 1$ alors $0 \leq F_{is} \leq 1$, donc
-    \begin{equation*}
-        \tcbhighmath{\frac{N}{2} \leq N_e \leq N \label{eq:border_ne}}
-    \end{equation*}
-\end{theo}
-En effet, dans une population complètement autogame ($s=1$), la population effective est réduite de moitié par rapport une population complètement allogame ($s=0$).
-Cette réduction de la taille efficace est signe d'une perte de diversité génétique et ainsi d'une dérive génétique plus importante.\\
-
-On comprend désormais qu'un fort taux d'autofécondation entraîne baisse de la taille efficace de la population qui décrit donc une perte de diversité génétique.
-Cette perte de diversité génétique se traduit par une forte diminution de l'hétérozygotie.
-Cet excès d’homozygote est traduit par la subdivision de la population en plusieurs populations qui n’échange pas ou peu de gamètes.
-Ce phénomène est décrit comme l’effet Wahlund.
-Pour mesurer le taux d'hétérozygotie, on va mapper de séquences de type \textit{short read} de cet individu sur un génome de référence.
-Le problème est que le génome de référence de \textit{M. truncatula} est basé sur un génotype Australien \textit{A17} et que les populations séquences proviennent de la région Méditerranéenne.
-Les résultats de mapping sur \textit{A17} montre une forte hétérogénéité en termes de profondeur, ce qui peut avoir un impact sur l’estimation de l’hétérozygotie résiduelle.
-Cette hétérogénéité peut être due à des régions mal assemblées dans la référence ou à de fortes différences génomiques entre \textit{A17} et les populations étudiées.\\
+\noindent Pour essayer de mesurer cette hétérozygotie résiduelle, il nous faut une référence.
+Le génome de référence de \textit{M. truncatula} est le génotype Australien \textit{A17} alors qu'en revanche les séquences des populations étudiées elles proviennent de la région Méditerranéenne.
+Les fruits de \textit{M. truncatula} s'accrochent à la fourrure des animaux, ce qui permet à cette plante de se disperser sur une certaine distance.
+En revanche, la distance entre la Méditerranée et l'Australie est de plus de 16 000 km, avec plus de 10 000 km d'océan.
+Il est donc évident que de nombreuses générations séparent les lignées méditerranéennes de la référence australienne.
+On peut ainsi s'attendre à une forte distance génétique entre les populations étudiées et la référence due à ces grandes distances géographiques.\\
+%Les résultats de mapping sur \textit{A17} montre une forte hétérogénéité en termes de profondeur, ce qui peut avoir un impact sur l’estimation de l’hétérozygotie résiduelle.
+%Cette hétérogénéité peut être due à des régions mal assemblées dans la référence ou à de fortes différences génomiques entre \textit{A17} et les populations étudiées.
 
 Dans un premier temps, nous allons assembler un génome de référence pour chacune des huit populations étudiées pour ensuite estimer le taux d’hétérozygotie résiduelle.
 On pourra alors étudier l’impact du choix du génome de référence dans la détection d’hétérozygotie résiduelle en réalisant des analyses sur les variations des taux d’hétérozygotie au niveau génomique et entre populations.
-Enfin, on comparera ces huit génomes entre eux et avec la référence A17.
-
-Les analyses réalisées pendant ce stage serviront ensuite pour des post-docs, il est donc nécessaire que toutes les données soient reproductibles et que les résultats soient facilement accessibles.
-C'est pour celà que chacune des étapes d'analyse seront intégrées dans un pipeline \texttt{Nexflow} mis à disposition sur la forge de l'\texttt{INRAE}.
+Enfin, on comparera ces huit génomes avec la référence A17 en essayant de mettre en évidence l'impact du choix du génome de référence sur la détection d'hétérozygotie résiduelle.
+%
+%Les analyses réalisées pendant ce stage serviront ensuite pour des post-docs, il est donc nécessaire que toutes les données soient reproductibles et que les résultats soient facilement accessibles.
+%C'est pour celà que chacune des étapes d'analyse seront intégrées dans un pipeline \texttt{Nexflow} mis à disposition sur la forge de l'\texttt{INRAE}.

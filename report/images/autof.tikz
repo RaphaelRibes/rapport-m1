@@ -1,0 +1,49 @@
+\begin{tikzpicture}
+
+    \node (het1) at (10,10) {$Aa$};
+
+    \draw[->] (het1.south east) to[out=0, in=0, looseness=2] (het1.north east);
+
+    % 1st layer
+    \node (het2) at (12,8) {$Aa$};
+    \node (hom1) at (8,8) {$AA + aa$};
+
+    \draw[->] (het1.south) to node[fill=white, inner sep=1pt] {$\frac{1}{2}$} (het2);
+    \draw[->] (het1.south) to node[fill=white, inner sep=1pt] {$\frac{1}{2}$} (hom1);
+
+    \draw[->] (het2.south east) to[out=0, in=0, looseness=2] (het2.north east);
+    \draw[->] (hom1) edge[loop left, min distance=5mm] (hom1)
+
+    % 2nd layer
+    \node (het3) at (14,6) {$Aa$};
+    \node (hom2) at (10,6) {$AA + aa$};
+
+    \draw[->] (het2.south) to node[fill=white, inner sep=1pt] {$\frac{1}{2}$} (het3);
+    \draw[->] (het2.south) to node[fill=white, inner sep=1pt] {$\frac{1}{2}$} (hom2);
+    \draw[->] (hom1.south) to node[fill=white, inner sep=1pt] {$1$} (hom2);
+
+    \draw[->] (het3.south east) to[out=0, in=0, looseness=2] (het3.north east);
+    \draw[->] (hom2) edge[loop left, min distance=5mm] (hom2)
+
+
+    % 3rd layer
+    \node (het4) at (16,4) {$Aa$};
+    \node (hom3) at (12,4) {$AA + aa$};
+
+    \draw[->] (het3.south) to node[fill=white, inner sep=1pt] {$\frac{1}{2}$} (het4);
+    \draw[->] (het3.south) to node[fill=white, inner sep=1pt] {$\frac{1}{2}$} (hom3);
+    \draw[->] (hom2.south) to node[fill=white, inner sep=1pt] {$1$} (hom3);
+
+    \draw[->] (het4.south east) to[out=0, in=0, looseness=2] (het4.north east);
+    \draw[->] (hom3) edge[loop left, min distance=5mm] (hom3)
+
+    % 4th layer
+    \node (het5) at (17,3) {$\hdots$};
+    \node (hom4) at (13,3) {$\hdots$};
+    \node (mid) at (15,3) {$\hdots$};
+
+    \draw[-] (het4.south) to (het5);
+    \draw[-] (het4.south) to (mid);
+    \draw[-] (hom3.south) to (hom4);
+
+\end{tikzpicture}
