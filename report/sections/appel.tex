@@ -1,0 +1,31 @@
+\subsection{Alignement des \textit{reads}}
+Génère des fichiers \texttt{bam} à partir de fichiers \texttt{fastq.gz} nettoyés et démultiplexés.
+\begin{itemize}
+    \item Un index du génome de référence fournie est créé s'il n'existe pas encore.
+    \item Les reads sont mappés à la référence, les fichiers \texttt{bam}s résultants sont triés, les doublons sont supprimés si nécessaire, les reads sont filtrés et les fichiers \texttt{bam}s finaux sont indexés.
+    \item Un rapport \texttt{MultiQC} est créé, montrant les nombres de lectures et la qualité après l'étape de mappage.
+\end{itemize}
+On peut choisir entre différents algorithmes d'alignement comme \texttt{bwa-mem2\_mem}, \texttt{bwa\_mem}, \texttt{bowtie2} et \texttt{minimap2}.
+
+\subsection{Appel de variants}
+Génère un fichier \texttt{vcf} à partir des fichiers \texttt{bam} alignés.
+Ce workflow utilise \texttt{haplotypecaller} de \texttt{GATK} pour l'appel de variants et est divisé en plusieurs étapes :
+
+\begin{itemize}
+    \item Un index du génome de référence est créé s'il n'existe pas encore.
+    \item Un dictionnaire du génome de référence est créé s'il n'existe pas encore.
+    \item La liste des chromosomes ou des contigs de la référence est créée pour l'étape GenomicsDBImport
+    \item L'appel de variants par échantillon est effectué avec la fonction GATK HaplotypeCaller.
+    \item Une base de données provenant de l'appel de variants par échantillon est générée avec la fonction GATK GenomicsDBImport, et une liste des chromosomes ou des contigs du génome de référence est créée.
+    \item L'appel de variants pour tous les échantillons est effectué avec la fonction GATK GenotypeGVCFs, créant un seul fichier vcf.
+    \item À partir des statistiques de variants calculées par GATK, des histogrammes sont créés pour estimer la qualité de l'appel de variants avant filtration, ainsi qu'un boxplot de la profondeur observée à chaque génotype et un graphique montrant les variants détectés positionnés le long des contigs du génome de référence.
+\end{itemize}
+
+\noindent Étant donné que le cluster possède une partition avec deux GPUs NVIDIA\textrademark A100 avec 80Go de VRAM, j'ai décidé de les metres à profit pour l'appel de variants.
+Pour ce faire, j'ai utilisé la suite d'outils \texttt{Clara Parabricks} (v4.0.1) qui comprend une implémentation d'\texttt{haplotypecaller} optimisée pour les GPUs.
+On utilisera aussi \texttt{indexgvcf} pour indexer les fichiers \texttt{vcf} de sortie.
+
+\subsection{Filtrage des variants}
+Ce workflow VCF\_FILTERING permet de filtrer le fichier VCF brut obtenu après l'étape d'appel de variants.
+Différents types de filtres peuvent être appliqués séquentiellement : des filtres au niveau du génotype, des filtres au niveau du site et un filtre au niveau de l'échantillon.
+Plusieurs statistiques supplémentaires au niveau du site seront calculées (y compris certaines relatives à la génétique des populations) et peuvent être utilisées dans une étape finale pour un filtrage supplémentaire des loci.

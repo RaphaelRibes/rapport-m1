@@ -1,0 +1,19 @@
+Le pipeline \texttt{GeCKO}\cite{rousseau2024gecko} est un ensemble de workflows automatisé et reproductible divisé en quatre grandes étapes.
+Ces dernières vont permettre de nettoyer les séquences \textit{short read} et les alignés sur le génome assemblé avec \texttt{hifiasm}.
+On pourra ensuite travailler sur le taux d'hétérozygotie et la diversité génétique intra-populationnelle grâce à l'appel de variants.
+
+\subsection{Nettoyage des données}
+Dans chaque population, une vingtaine d'individus ont été séquencés pour obtenir des brins \textit{forward} et \textit{reverse}.
+Cette méthode est très efficace pour obtenir des lectures de haute qualité, car ce type ce séquençage induit plus d'erreur en fin de fragment.
+En séquençant aussi en \textit{reverse}, on peut corriger ces erreurs de séquençage.
+On est donc en possession de fichier \textit{paired-end} démultiplexé au format \texttt{fastq.gz} pour chaque échantillon.
+
+\noindent Le pipeline \texttt{GeCKO} va nettoyer ces fichiers \texttt{fastq.gz} avec le workflow \texttt{DATA\_CLEANING} qui va réaliser les étapes suivantes :
+\begin{itemize}
+    \item Comptage du nombre de \textit{reads} dans deux fichiers fastq.gz par échantillon.
+    \item Trimming de deux fichiers fastq.gz par échantillon pour éliminer les séquences d'adaptateurs, les séquences de faible qualité et les séquences courtes.
+    \item Comptage du nombre de \textit{reads} dans les deux fichiers fastq.gz par échantillon.
+    \item Analyse de la qualité des lectures de chaque échantillon, après démultiplexage et élagage (avec FASTQC)
+    \item Création de deux rapports \texttt{MultiQC} permettant de visualiser l'impact de l'étape d'élagage sur la qualité des séquences, et l'impact de l'ensemble du flux de travail.
+\end{itemize}
+En fin de cette étape, on aura donc un dossier avec tous nos \textit{reads} nettoyés et un rapport \texttt{HTML} contenant les statistiques de qualité des reads avant et après le nettoyage.
