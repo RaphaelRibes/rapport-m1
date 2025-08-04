@@ -1,15 +1,15 @@
-\subsection{Alignement des \textit{reads}}
+\subsection{Alignement des lectures}\label{subsec:alignement-des-lectures}
 Génère des fichiers \texttt{bam} à partir de fichiers \texttt{fastq.gz} nettoyés et démultiplexés.
 \begin{itemize}
     \item Un index du génome de référence fournie est créé s'il n'existe pas encore.
     \item Les reads sont mappés à la référence, les fichiers \texttt{bam}s résultants sont triés, les doublons sont supprimés si nécessaire, les reads sont filtrés et les fichiers \texttt{bam}s finaux sont indexés.
     \item Un rapport \texttt{MultiQC} est créé, montrant les nombres de lectures et la qualité après l'étape de mappage.
 \end{itemize}
-On peut choisir entre différents algorithmes d'alignement comme \texttt{bwa-mem2\_mem}, \texttt{bwa\_mem}, \texttt{bowtie2} et \texttt{minimap2}.
+On peut choisir entre différents algorithmes d'alignement comme \texttt{bwa-mem2\_mem}, \texttt{bwa\_mem}, \texttt{bowtie2} et \texttt{minimap2}, on utilisera ce dernier.
 
-\subsection{Appel de variants}
+\subsection{Appel de variants}\label{subsec:appel-de-variants}
 Génère un fichier \texttt{vcf} à partir des fichiers \texttt{bam} alignés.
-Ce workflow utilise \texttt{haplotypecaller} de \texttt{GATK} pour l'appel de variants et est divisé en plusieurs étapes :
+Ce workflow utilise \texttt{HaplotypeCaller} de \texttt{GATK} pour l'appel de variants et est divisé en plusieurs étapes :
 
 \begin{itemize}
     \item Un index du génome de référence est créé s'il n'existe pas encore.
@@ -21,11 +21,57 @@ Ce workflow utilise \texttt{haplotypecaller} de \texttt{GATK} pour l'appel de va
     \item À partir des statistiques de variants calculées par GATK, des histogrammes sont créés pour estimer la qualité de l'appel de variants avant filtration, ainsi qu'un boxplot de la profondeur observée à chaque génotype et un graphique montrant les variants détectés positionnés le long des contigs du génome de référence.
 \end{itemize}
 
-\noindent Étant donné que le cluster possède une partition avec deux GPUs NVIDIA\textrademark A100 avec 80Go de VRAM, j'ai décidé de les metres à profit pour l'appel de variants.
-Pour ce faire, j'ai utilisé la suite d'outils \texttt{Clara Parabricks} (v4.0.1) qui comprend une implémentation d'\texttt{haplotypecaller} optimisée pour les GPUs.
-On utilisera aussi \texttt{indexgvcf} pour indexer les fichiers \texttt{vcf} de sortie.
+Cette étape possède un problème majeur : \texttt{GATK HaplotypeCaller} n'est pas adapté pour les données de séquençage \textit{PacBio} HiFi.
+Pour résoudre ce problème, j'ai décidé d'utiliser \texttt{DeepVariant} qui permet d'appeler les variants à partir de données de séquençage \texttt{PacBio}\textrademark HiFi en plus de données de séquençage \textit{short reads}.
+En revanche, un autre problème qui existait déja avec \texttt{GATK HaplotypeCaller} est que l'appel de variants est très long.
+Une étape de l'appel de variants prend environ 8 heures, et il y en à 20 à faire par population sachant que je ne peux paralléliser que 4 à la fois.
+Sachant qu'il y à un total de 8 populations et que je dois le faire sur le génome assemblé et celui de référence, j'ai un total d'approximativement 640 heures de calcul en continu rien que pour cette étape.
+En cumulant le temps pour le mapping, le nettoyage et l'appel de variants, on arrive à un total d'environ 736 heures de calcul en continu uniquement pour l'appel de variants avec les \textit{short reads} soit presque 5 semaines.
+Sachant qu'il y aura évidement des temps morts et que certaines étapes risque de devoir être relancées, il est nécessaire de trouver une solution pour réduire ce temps de calcul.
 
-\subsection{Filtrage des variants}
+Le cluster \texttt{LR@Meso} possède une partition avec deux GPUs NVIDIA\textrademark A100 80Go, j'ai décidé de les metres à profit pour l'appel de variants.
+Pour ce faire, j'ai utilisé la suite d'outils \texttt{Clara Parabricks} (v4.5.1) qui comprend une implémentation d'\texttt{DeepVariant} optimisée pour les GPUs.
+Ce faisant ainsi, j'ai pu réduire par 60 le temps d'appel de variants, passant de 8 heures à environ 8 minutes par échantillon.
+En revanche, je ne peux paralléliser que 2 échantillons à la fois, ce qui donne une réduction plus aux alentours de 30 fois le temps d'appel de variants avec le matériel actuel.
+
+\noindent Changer de \texttt{GATK HaplotypeCaller} à \texttt{DeepVariant} nécessite de rajouter des étapes supplémentaires au pipeline.
+En effet, il faut indexer les fichier \texttt{gvcf} avec \texttt{indexgvcf} présent lui aussi dans \texttt{Clara Parabricks}.
+La fusion des fichiers \texttt{gvcf} se faisait avec \texttt{GenomicsDBImport} de \texttt{GATK}, il faut le remplacer par \texttt{GLNexus} ce qui permet aussi de passer de 9h à 1h30 de calcul pour cette étape.\\
+
+Toutes ces modifications sont présentes sur la \textit{fork} du pipeline \texttt{GeCKO} sur \href{https://github.com/RaphaelRibes/GeCKO-MTruncatula}{\underline{Github}}.
+Ces dernières ont permis de passer l'appel de variants de l'étape la plus longue du pipeline à l'étape la plus rapide.
+
+\subsection{Filtrage des variants}\label{subsec:filtrage-des-variants}
 Ce workflow VCF\_FILTERING permet de filtrer le fichier VCF brut obtenu après l'étape d'appel de variants.
 Différents types de filtres peuvent être appliqués séquentiellement : des filtres au niveau du génotype, des filtres au niveau du site et un filtre au niveau de l'échantillon.
 Plusieurs statistiques supplémentaires au niveau du site seront calculées (y compris certaines relatives à la génétique des populations) et peuvent être utilisées dans une étape finale pour un filtrage supplémentaire des loci.
+
+Je suis parti pour 5 < DP < 30 et QUAL > 30, ça rend très bien pour les \textit{short reads}, mais pour les HiFi, il y à un problème qui doit remonter même à l'étape d'appel de variants.
+
+\subsection{Impact sur l'estimation du taux d'hétérozygotie résiduelle}\label{subsec:impact-du-genome-de-reference-sur-le-taux-dheterozygotie-residuelle}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/het_residuelle}
+    \caption{Comparaison du taux d'hétérozygotie résiduelle entre les génomes de référence assemblé et celui de référence.}
+    \label{fig:het_residuelle}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{images/violin_het}
+    \caption{Distribution du taux d'hétérozygotie résiduelle pour les génomes de référence assemblé et celui de référence.}
+    \label{fig:violin_het}
+\end{figure}
+On retrouve des valeurs proches de 80$\sim$90\% de taux d'hétérozygotie résiduelle pour les HiFi, ont ne les intègrera pas dans ce plot vu que y'a un problème (on en discutera en présentiel).
+Par contre, par un test de \textit{à vu d'oeil} (je ferai un test de student plus tard), on peut voir que le taux d'hétérozygotie résiduelle est très légèrement plus élevé pour le génome de référence que pour celui assemblé, mais ça à pas l'air significatif.
+Il faut que je finisse le script pour faire les autres plots pour faire des meilleures comparaisons entre les populations avec beaucoup d'allogamie et celles avec peu d'allogamie.
+
+\noindent Je trouve que les boxplots c'est pas mal si ont veut comparer toutes les pops.\\
+
+- comparer les profondeurs le long du génome quand on a mappé avec A17 ou le genome local
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\textwidth]{images/A17-vs-short_reads_F34065}
+    \caption{Distribution de la fréquence des sites de profondeur pour les lectures courtes de F34065 alignées sur le génome A17.}
+    \label{fig:a17-vs-short_reads_f34065}
+\end{figure}
+Je me demande si il faudrait pas utiliser l'aire sous la courbe pour comparer les profondeurs entre les deux génomes de référence.

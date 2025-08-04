@@ -1,13 +1,23 @@
 \section{Introduction}\label{sec:introduction}
 
-\textit{Medicago truncatula}, constitue aujourd'hui un modèle de référence de la famille des \textit{Fabaceae} (Légumineuses) grâce à son génome diploïde relativement compact d'environ 420 Mb\cite{Siol2007}.
-Originaire du bassin méditerranéen s'est également répandue dans d'autres régions, telles que l'Australie.
+\textit{Medicago truncatula}, est une espèce de la famille des \textit{Fabaceae} (Légumineuses) grâce à son génome diploïde relativement compact d'environ 420 Mb \cite{Siol2007}.
+Originaire du bassin méditerranéen, elle s'est également répandue dans d'autres régions, notamment l'Australie.
 Elle est utilisée comme engrais vert grâce à sa symbiose avec des bactéries du genre \textit{Rhizobium} fixatrices d’azote atmosphérique.
-Adaptée aux milieux ouverts, elle est considérée comme une espèce pionnière, c'est-à-dire qu'elle fait partie des premières formes de vie qui colonisent ou recolonisent un espace écologique.
-Elle est en revanche peu résistante à la concurrence végétale, ce qui entraîne la formation de populations souvent éphémères.\\
+\textit{M. truncatula} est considérée comme une espèce pionnière, c'est-à-dire qu'elle fait partie des premières formes de vie qui colonisent ou recolonisent un espace écologique.
+Un génotype australien, \textit{A17} a été choisi pour servir de génome de référence pour cette espèce \cite{Young2005}.
+Elle est en revanche peu résistante à la concurrence végétale, ce qui entraîne la formation de populations souvent éphémères.
 
-\noindent Avec un taux d’autofécondation situé entre 0,9 et 1, \textit{M. truncatula} est considérée comme autogame.
-Autrement dit que plus de 90\% des graines produites proviennent de la fécondation des ovules par le pollen de la même plante.
+\noindent Les individus de cette espèce s'auto-fécondent par cléistogamie \cite{oakley_maintenance_2007} c'est-à-dire avant même que les fleurs ne s'ouvrent.
+Ce mode de reproduction très particulier empêche l'allogamie, c'est pour celà que la plante est considérée comme autogame.
+En revanche, si la fleur s'ouvre avant la fécondation et qu'un pollinisateur vient à la visiter, la plante peut se reproduire par allogamie.
+Ces évènements sont en revanche très rares, de l'ordre de 1\% des fécondations.\\
+
+%Les fruits de \textit{M. truncatula} s'accrochent à la fourrure des animaux, ce qui permet à cette plante de se disperser sur une certaine distance.
+%En revanche, la distance entre la Méditerranée et l'Australie est de plus de 16 000 km, avec plus de 10 000 km d'océan.
+%Il est donc évident que de nombreuses générations séparent les lignées méditerranéennes de la référence australienne.
+%On peut ainsi s'attendre à une forte distance génétique entre les populations étudiées et la référence due à ces grandes distances géographiques.
+
+\noindent C'est pour ces raisons que \textit{M. truncatula} a été choisie comme modèle pour étudier l'hétérozygotie résiduelle.
 
 \noindent
 \begin{minipage}[c]{0.5\textwidth}
@@ -20,26 +30,41 @@ Autrement dit que plus de 90\% des graines produites proviennent de la fécondat
 \end{minipage}
 \hfill
 \begin{minipage}[c]{0.45\textwidth}
-    Si l'on part d'un individu hétérozygote pour deux allèles fictifs A et a, l'autofécondation va produire une descendance composée de 50\% d'homozygotes, 50\% d'hétérozygotes (\autoref{fig:autof}).
+    Si l'on part d'un individu hétérozygote avec deux allèles fictifs A et a, l'autofécondation va produire une descendance composée de 50\% d'homozygotes, 50\% d'hétérozygotes (\autoref{fig:autof}).
     Cette autofécondation a pour effet direct de diminuer par deux la proportion d'hétérozygotes dans la population à chaque génération.
     Malgré son mode de reproduction, \textit{M. truncatula} présente néanmoins une certaine hétérozygotie.
-    Cette dernière est la résultante d'évènement d'allogamie ponctuelle.
-    Mais ces rares évènements sont directement enseveli sous des reproductions autogames, rendant cette hétérozygotie résiduelle.
+    Cette dernière est la résultante d'évènements d'allogamie ponctuels.
+    Cependant, ces rares événements sont largement masqués par les reproductions autogames, ce qui rend l'hétérozygotie résiduelle.
 \end{minipage}
 \vspace{1em}
 
-\noindent Pour essayer de mesurer cette hétérozygotie résiduelle, il nous faut une référence.
-Le génome de référence de \textit{M. truncatula} est le génotype Australien \textit{A17} alors qu'en revanche les séquences des populations étudiées elles proviennent de la région Méditerranéenne.
-Les fruits de \textit{M. truncatula} s'accrochent à la fourrure des animaux, ce qui permet à cette plante de se disperser sur une certaine distance.
-En revanche, la distance entre la Méditerranée et l'Australie est de plus de 16 000 km, avec plus de 10 000 km d'océan.
-Il est donc évident que de nombreuses générations séparent les lignées méditerranéennes de la référence australienne.
-On peut ainsi s'attendre à une forte distance génétique entre les populations étudiées et la référence due à ces grandes distances géographiques.\\
-%Les résultats de mapping sur \textit{A17} montre une forte hétérogénéité en termes de profondeur, ce qui peut avoir un impact sur l’estimation de l’hétérozygotie résiduelle.
-%Cette hétérogénéité peut être due à des régions mal assemblées dans la référence ou à de fortes différences génomiques entre \textit{A17} et les populations étudiées.
+On comprend donc que l'autogamie, bien que présentant des avantages, soulève un paradoxe apparent : la survie à long terme d'une population dépend de sa capacité à évoluer, ce qui est généralement associée à un échange génétique entre individus.
+Alors, comment les espèces autogames s'adaptent-elles ?
+Pour essayer de répondre à cette question, il est nécessaire de mesurer l'hétérozygotie résiduelle et c'est sur ce point que se concentre ce stage.\\
 
-Dans un premier temps, nous allons assembler un génome de référence pour chacune des huit populations étudiées pour ensuite estimer le taux d’hétérozygotie résiduelle.
-On pourra alors étudier l’impact du choix du génome de référence dans la détection d’hétérozygotie résiduelle en réalisant des analyses sur les variations des taux d’hétérozygotie au niveau génomique et entre populations.
-Enfin, on comparera ces huit génomes avec la référence A17 en essayant de mettre en évidence l'impact du choix du génome de référence sur la détection d'hétérozygotie résiduelle.
-%
-%Les analyses réalisées pendant ce stage serviront ensuite pour des post-docs, il est donc nécessaire que toutes les données soient reproductibles et que les résultats soient facilement accessibles.
-%C'est pour celà que chacune des étapes d'analyse seront intégrées dans un pipeline \texttt{Nexflow} mis à disposition sur la forge de l'\texttt{INRAE}.
+
+D'un point de vue purement experimental, les méthodes de séquençage de nouvelle génération (NGS) permettent de nos jours d'obtenir des quantités massives de données génomiques.
+On peut citer par exemple le séquençage \textit{long read} de haute fidélité, qui permet de séquencer des fragments d'ADN de plusieurs milliers de bases, offrant ainsi une couverture plus complète et précise du génome.
+Par exemple, la technologie \textit{PacBio}\textrademark HiFi \cite{pacbio_hifi} permet d'obtenir des lectures avec un taux d'erreur inférieur à 0.1\%.
+Grâce à ces longs reads de haute qualité, il est possible d'assembler les régions complexes du génome, telles que les régions répétées ou de faibles complexités.
+Cette précision est nécessaire pour nos expériences.
+Le moins d'erreur possible est nécessaire pour éviter de fausser les résultats d'hétérozygotie résiduelle.
+
+L'assemblage de longs reads est une approche qui permet la construction de séquences d'ADN beaucoup plus complètes et contiguës que celles obtenues avec les technologies de séquençage à reads courts \cite{chong2025detailed, nanoporetech}.
+Cette longueur et précision accrue est cruciale pour résoudre les régions complexes des génomes, telles que les répétitions, les duplications et les régions fortement variables \cite{omicstutorials, tcruziassembly}.
+L'assemblage de longs reads offre une vue plus précise de la structure génomique, facilitant une meilleure compréhension des réarrangements chromosomiques, des variations de nombre de copies et de l'architecture générale des génomes \cite{chong2025detailed, frontiers_longread}.
+
+L'étude de la diversité génétique au sein des populations permet de donner des aperçus sur l'histoire démographique ainsi que l'adaptation et la résilience des espèces \cite{Jenike2025, Roberts2025}.
+Traditionnellement, l'évaluation de cette diversité reposait sur des marqueurs moléculaires spécifiques, mais l'avènement des technologies de séquençage à haut débit a ouvert la voie à des approches plus exhaustives.
+Parmi celles-ci, l'analyse des k-mers, des séquences d'ADN de longueur fixe $k$, émerge comme une méthode puissante \cite{Roberts2025_mbe}.
+Cette approche permet d'explorer la richesse allélique et la structure des populations en s'affranchissant des biais potentiels liés à l'assemblage \textit{de novo} ou à la disponibilité d'un génome de référence \cite{Jenike2025, Ondov2016}.
+
+L'avènement des technologies de NGS a aussi révolutionné la capacité à détecter la variabilité génétique à l'échelle du génome \cite{Nielsen2011, Li2014}.
+Ces pipelines impliquent généralement l'alignement des lectures sur un génome de référence, suivi de l'application d'algorithmes d'appel de variants.
+La précision de cet appel de variants est donc primordiale pour obtenir des estimations fiables de la diversité génétique intrapopulationnelle et des dynamiques évolutives sous-jacentes.
+
+Le génome de référence est un élément principal, servant de cadre pour l'alignement des lectures, l'appel de variants et l'exploration de la diversité génétique.
+Cependant, le choix de ce génome de référence n'est pas anodin et peut avoir un impact significatif sur les résultats obtenus, introduisant potentiellement des biais dans les détections de polymorphismes et l'estimation de la diversité et donc \textit{in fine}, l'heterozygotie résiduelle \cite{Gunnerud2021, Pucker2020}.
+Il existe un biais de référence peut entraîner une sous-estimation de l'hétérozygotie et des difficultés à détecter des variants rares ou des régions sans homologues dans la référence choisie.
+L'émergence des approches pangénomiques, qui visent à capturer l'intégralité de la diversité génétique au sein d'une espèce en intégrant les génomes de multiples individus, est une réponse.
+Une compréhension approfondie des implications du choix du génome de référence est essentielle pour garantir la robustesse et l'interprétation correcte des analyses génomiques.

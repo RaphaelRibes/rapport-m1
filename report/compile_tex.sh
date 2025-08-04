@@ -23,6 +23,12 @@ pdflatex --interaction=nonstopmode --shell-escape -output-directory="$output_dir
 echo "Running LaTeX pass 3..."
 pdflatex  --interaction=nonstopmode --shell-escape -output-directory="$output_dir" "$latex_file"
 
+# If it fails
+if [ $? -ne 0 ]; then
+    mv  ./out/rapport.log .
+    exit 1
+fi
+
 echo "Compilation complete. PDF is in: $output_dir/$out_file.pdf"
 
 # Move the PDF to the main directory

@@ -1,5 +1,6 @@
 \subsection{Données}\label{subsec:donnees}
-Dans chaque population, un individu a été prélevé pour être séquencé \textit{long-read} avec la technologie \texttt{PACBIO}\texttrademark\space et 20 autres en \textit{short-read} avec la technologie \texttt{Illumina}\texttrademark.
+Huit populations de \textit{Medicago truncatula} ont été prélevées dans le pourtour méditerranéen avec un prélèvement en Espagne, un en Corse et six en France.
+Dans chaque population, un individu a été prélevé pour être séquencé \textit{long-read} avec la technologie \texttt{PacBio}\texttrademark\space et 20 autres en \textit{short-read} avec la technologie \texttt{Illumina}\texttrademark.
 \begin{table}[H]
 \centering
 \begin{tabular}{|p{0.14\textwidth}|p{0.14\textwidth}|p{0.14\textwidth}|p{0.13\textwidth}|p{0.33\textwidth}|}
@@ -26,10 +27,6 @@ Banyuls & Patchs & Forte & Non précisé & Bord de champs, sol schisteux \\
 \caption{Résumé des caractéristiques des différentes populations (sans code)}\label{tab:table}
 \end{table}
 
-Ce séquençage a été réalisé par la plateforme \texttt{GENTYANE} de l'\textit{Institut National de Recherche pour l'Agriculture, l'Alimentation et l'Environnement} (INRAE) de Clermont-Ferrand.
-Les données de séquençage \textit{long-read} sont utilisées pour assembler un génome de référence pour chaque population.
-Le séquençage \textit{short-read} est ensuite mappé sur ces génomes de référence pour estimer le taux d’hétérozygotie résiduelle.\\
-
 \subsection{Cluster de calcul}\label{subsec:cluster}
-Le cluster que j'ai utilisé au long de ce stage est composé de plusieurs partitions de calcul qui ont pour caractéristique la durée d'un job (short, normal, long), la demande en mémoire (bigmem) ou bien même, le besoin en gpu (gpu).
-La majorité des analyses réalisées avec \texttt{asm4pg} on était réalisées sur \textit{bigmem} et \textit{long} due à la demande élevée en mémoire de \texttt{hifiasm} et de \texttt{ragtag}.
+J'ai utilisé le cluster de calcul \texttt{LR@Meso} et celuis de l'\textit{ISDM} pour effectuer les analyses.
+Ces derniers comprennent des partitions avec des CPUs ainsi que des GPUs NVIDIA\textrademark qui ont permis d'accélérer certaines étapes de l'analyse.

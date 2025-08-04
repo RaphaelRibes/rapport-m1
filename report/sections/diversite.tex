@@ -1,19 +1,72 @@
-Le pipeline \texttt{GeCKO}\cite{rousseau2024gecko} est un ensemble de workflows automatisé et reproductible divisé en quatre grandes étapes.
+Le pipeline \texttt{GeCKO} \cite{gecko} est un ensemble de workflows automatisé et reproductible divisé en quatre grandes étapes.
 Ces dernières vont permettre de nettoyer les séquences \textit{short read} et les alignés sur le génome assemblé avec \texttt{hifiasm}.
 On pourra ensuite travailler sur le taux d'hétérozygotie et la diversité génétique intra-populationnelle grâce à l'appel de variants.
 
-\subsection{Nettoyage des données}
-Dans chaque population, une vingtaine d'individus ont été séquencés pour obtenir des brins \textit{forward} et \textit{reverse}.
-Cette méthode est très efficace pour obtenir des lectures de haute qualité, car ce type ce séquençage induit plus d'erreur en fin de fragment.
-En séquençant aussi en \textit{reverse}, on peut corriger ces erreurs de séquençage.
-On est donc en possession de fichier \textit{paired-end} démultiplexé au format \texttt{fastq.gz} pour chaque échantillon.
+%\subsection{Nettoyage des données}
+%Dans chaque population, une vingtaine d'individus ont été séquencés pour obtenir des brins \textit{forward} et \textit{reverse}.
+%Cette méthode est très efficace pour obtenir des lectures de haute qualité, car ce type ce séquençage induit plus d'erreur en fin de fragment.
+%En séquençant aussi en \textit{reverse}, on peut corriger ces erreurs de séquençage.
+%On est donc en possession de fichier \textit{paired-end} démultiplexé au format \texttt{fastq.gz} pour chaque échantillon.
+%
+%\noindent Le pipeline \texttt{GeCKO} va nettoyer ces fichiers \texttt{fastq.gz} avec le workflow \texttt{DATA\_CLEANING} qui va réaliser les étapes suivantes :
+%\begin{itemize}
+%    \item Comptage du nombre de \textit{reads} dans deux fichiers fastq.gz par échantillon.
+%    \item \textit{Trimming} de deux fichiers fastq.gz par échantillon pour éliminer les séquences d'adaptateurs, les séquences de faible qualité et les séquences courtes.
+%    \item Comptage du nombre de \textit{reads} dans les deux fichiers fastq.gz par échantillon.
+%    \item Analyse de la qualité des lectures de chaque échantillon, après démultiplexage et élagage (avec FASTQC)
+%    \item Création de deux rapports \texttt{MultiQC} permettant de visualiser l'impact de l'étape d'élagage sur la qualité des séquences, et l'impact de l'ensemble du flux de travail.
+%\end{itemize}
+%En fin de cette étape, on aura donc un dossier avec tous nos \textit{reads} nettoyés et un rapport \texttt{HTML} contenant les statistiques de qualité des reads avant et après le nettoyage.\\
+%
+%\textbf{Je vais faire un tableau avec les stats du nettoyage ici ici}\\
 
-\noindent Le pipeline \texttt{GeCKO} va nettoyer ces fichiers \texttt{fastq.gz} avec le workflow \texttt{DATA\_CLEANING} qui va réaliser les étapes suivantes :
+\noindent En utilisant \texttt{jellyfish} on peut facilement compter les k-mers de chaque échantillon.
+Ensuite j'utilise \texttt{kat comp} pour compter les k-mers qui apparaissent dans les \textit{reads} et dans le génome assemblé.
+Enfin, j'ai réalisé des graphiques de k-mers pour visualiser la diversité génétique intra-populationnelle.
+
+\subsection{Création et analyse des graphiques de k-mers}\label{subsec:graphique-de-k-mers}
+\vspace{-1em}
+\begin{figure}[H]
+    \centering
+        \begin{minipage}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/F34065}
+        \caption{F34065}
+        \label{fig:f34065}
+    \end{minipage}
+    \hspace{-1em}
+    \begin{minipage}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ESP099}
+        \caption{ESP099}
+        \label{fig:esp099}
+    \end{minipage}
+    \hspace{-1em}
+    \begin{minipage}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/F11018}
+        \caption{F11018}
+        \label{fig:f11018}
+    \end{minipage}
+\end{figure}
+\vspace{-1em}
+
+La courbe bleue représente les k-mers présents dans les \textit{reads} mais pas dans l'assemblage, la courbe orange représente les k-mers présents dans les \textit{reads} et seulement une fois dans le génome assemblé
+Enfin, la courbe verte représente les k-mers présents dans les \textit{reads} et dans le génome assemblé deux fois.
+Les premières valeurs de k-mers (entre 0 et 3) sont souvent dues à des erreurs de séquençage.
+
+\noindent Pour une population très diverse comme F11018 (\autoref{fig:f11018}), on observe de nombreux k-mers présents dans les \textit{reads} mais pas dans l'assemblage (pic dans la courbe bleue) ainsi qu'une distribution bimodale de la courbe orange (k-mers présents dans les \textit{reads} et dans l’assemblage), comme s'il y avait des sous-populations.
+Dans une population moins diverse comme ESP099 (\autoref{fig:esp099}), on observe un seul pic de k-mers présents dans les \textit{reads} et dans l'assemblage, ce qui indique une population plus homogène.
+On remarque aussi que le mode de la distribution orange est plus éloigné de l'axe des ordonnées et que la courbe bleue est plus basse, ce qui indique que des k-mers présents dans les \textit{reads} mais pas dans l'assemblage sont moins nombreux.
+Enfin pour une population très homogène comme F34065 (\autoref{fig:f34065}), on observe un seul pic de k-mers distant présents dans les \textit{reads} et dans l'assemblage, ce qui indique une population très homogène.
+On retrouve la courbe bleue très proche de l'axe des ordonnées, ce qui indique qu'une faible quantité k-mers présents dans les \textit{reads} mais pas dans l'assemblage.\\
+
+Je ne montre ici que 3 exemples, mais tous les graphiques de k-mers étaient en accord avec les données préliminaires sur la diversité génétique intra-populationnelle admise précédemment \cite{Siol2007}.
+Plus spécifiquement :
 \begin{itemize}
-    \item Comptage du nombre de \textit{reads} dans deux fichiers fastq.gz par échantillon.
-    \item Trimming de deux fichiers fastq.gz par échantillon pour éliminer les séquences d'adaptateurs, les séquences de faible qualité et les séquences courtes.
-    \item Comptage du nombre de \textit{reads} dans les deux fichiers fastq.gz par échantillon.
-    \item Analyse de la qualité des lectures de chaque échantillon, après démultiplexage et élagage (avec FASTQC)
-    \item Création de deux rapports \texttt{MultiQC} permettant de visualiser l'impact de l'étape d'élagage sur la qualité des séquences, et l'impact de l'ensemble du flux de travail.
+    \item Pour les populations identifiées comme très diversifiées (similaires à F11018), les profils de k-mers montraient de manière récurrente une distribution bimodale ou très étalée pour les k-mers partagés avec l'assemblage (courbe orange) et un pic distinct pour les k-mers absents de l'assemblage (courbe bleue).
+
+    \item Pour les populations homogènes (similaires à F34065), les graphiques présentaient un pic unique, étroit et de haute multiplicité pour la courbe orange, accompagné d'une courbe bleue quasiment inexistante.
+
+    \item Les populations à diversité intermédiaire (comme ESP099) affichaient des profils intermédiaires, validant leur positionnement sur l'échelle de la diversité génétique.
 \end{itemize}
-En fin de cette étape, on aura donc un dossier avec tous nos \textit{reads} nettoyés et un rapport \texttt{HTML} contenant les statistiques de qualité des reads avant et après le nettoyage.
