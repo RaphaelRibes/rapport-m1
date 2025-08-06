@@ -1,6 +1,7 @@
 \subsection{Données}\label{subsec:donnees}
-Huit populations de \textit{Medicago truncatula} ont été prélevées dans le pourtour méditerranéen avec un prélèvement en Espagne, un en Corse et six en France.
-Dans chaque population, un individu a été prélevé pour être séquencé \textit{long-read} avec la technologie \texttt{PacBio}\texttrademark\space et 20 autres en \textit{short-read} avec la technologie \texttt{Illumina}\texttrademark.
+Huit populations de \textit{Medicago truncatula} ont été échantillonnés dans le pourtour méditerranéen avec un prélèvement en Espagne et sept en France dont deux en Corse.
+J'abrègerai Villanueva del Rosario en VdR par soucis de facilité de lecture.
+Dans chaque population, un individu a été prélevé pour être séquencé \textit{long-read} avec la technologie \texttt{PacBio}\texttrademark\space et 20 autres en \textit{short-read} avec la technologie \texttt{AVITI}\texttrademark.
 \begin{table}[H]
 \centering
 \begin{tabular}{|p{0.14\textwidth}|p{0.14\textwidth}|p{0.14\textwidth}|p{0.13\textwidth}|p{0.33\textwidth}|}
@@ -9,13 +10,13 @@ Dans chaque population, un individu a été prélevé pour être séquencé \tex
 \hline
 Narbonne & Grande & Forte & Intermédiaire & - \\
 \hline
-Moulin Matei & Grande & Forte & Fort & Hétérosis en intra-pop (Josselin) \\
+Cap corse & Grande & Forte & Fort & Hétérosis en intra-pop (Josselin) \\
 \hline
-ESP099 & Non précisée & Moyenne & Faible & Dépression en croisement intra-pop \\
+VdR & Non précisée & Moyenne & Faible & Dépression en croisement intra-pop \\
 \hline
 Salagou & Petite & Faible & Plutôt fort  & Bordure d’aire \\
 \hline
-F20043 & Petite & Faible & Fort & Petite dépression intra-pop F2 \\
+L'argentella & Petite & Faible & Fort & Petite dépression intra-pop F2 \\
 \hline
 Salse & Non précisée & Faible et forte & Faible & - \\
 \hline
@@ -28,5 +29,6 @@ Banyuls & Patchs & Forte & Non précisé & Bord de champs, sol schisteux \\
 \end{table}
 
 \subsection{Cluster de calcul}\label{subsec:cluster}
-J'ai utilisé le cluster de calcul \texttt{LR@Meso} et celuis de l'\textit{ISDM} pour effectuer les analyses.
+J'ai utilisé le cluster de calcul \texttt{Meso@LR} et celuis de l'\textit{ISDM} pour effectuer les analyses.
 Ces derniers comprennent des partitions avec des CPUs ainsi que des GPUs NVIDIA\textrademark qui ont permis d'accélérer certaines étapes de l'analyse.
+Cet accès aux GPUs m'a permis d'apporter des optimisations significatives dans la vitesse du traitement des données, notamment pour les étapes d'appel de variant.

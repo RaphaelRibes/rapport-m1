@@ -1,6 +1,6 @@
-Le pipeline \texttt{GeCKO} \cite{gecko} est un ensemble de workflows automatisé et reproductible divisé en quatre grandes étapes.
-Ces dernières vont permettre de nettoyer les séquences \textit{short read} et les alignés sur le génome assemblé avec \texttt{hifiasm}.
-On pourra ensuite travailler sur le taux d'hétérozygotie et la diversité génétique intra-populationnelle grâce à l'appel de variants.
+%Le pipeline \texttt{GeCKO} \cite{gecko} est un ensemble de workflows automatisé et reproductible divisé en quatre grandes étapes.
+%Ces dernières vont permettre de nettoyer les séquences \textit{short read} et les alignés sur le génome assemblé avec \texttt{hifiasm}.
+%On pourra ensuite travailler sur le taux d'hétérozygotie et la diversité génétique intra-populationnelle grâce à l'appel de variants.
 
 %\subsection{Nettoyage des données}
 %Dans chaque population, une vingtaine d'individus ont été séquencés pour obtenir des brins \textit{forward} et \textit{reverse}.
@@ -18,34 +18,35 @@ On pourra ensuite travailler sur le taux d'hétérozygotie et la diversité gén
 %\end{itemize}
 %En fin de cette étape, on aura donc un dossier avec tous nos \textit{reads} nettoyés et un rapport \texttt{HTML} contenant les statistiques de qualité des reads avant et après le nettoyage.\\
 %
-%\textbf{Je vais faire un tableau avec les stats du nettoyage ici ici}\\
+\textbf{Je vais essayer de faire une intro sur la mesure de la diversité en décrivant comment ils ont fait pour faire le premier tableau, puis la méthode des kmers que je vais utiliser.}\\
 
 \noindent En utilisant \texttt{jellyfish} on peut facilement compter les k-mers de chaque échantillon.
 Ensuite j'utilise \texttt{kat comp} pour compter les k-mers qui apparaissent dans les \textit{reads} et dans le génome assemblé.
 Enfin, j'ai réalisé des graphiques de k-mers pour visualiser la diversité génétique intra-populationnelle.
+Pour chaque population, tous les individus sont mélangés pour obtenir un seul graphique de k-mers par population.
 
 \subsection{Création et analyse des graphiques de k-mers}\label{subsec:graphique-de-k-mers}
 \vspace{-1em}
 \begin{figure}[H]
     \centering
-        \begin{minipage}[b]{0.33\textwidth}
+        \begin{minipage}[b]{0.3\textwidth}
         \centering
         \includegraphics[width=\textwidth]{images/F34065}
-        \caption{F34065}
+        \caption{Graphique de k-mers pour la population de Salagou}
         \label{fig:f34065}
     \end{minipage}
-    \hspace{-1em}
-    \begin{minipage}[b]{0.33\textwidth}
+    \hspace{-0.5em}
+    \begin{minipage}[b]{0.3\textwidth}
         \centering
         \includegraphics[width=\textwidth]{images/ESP099}
-        \caption{ESP099}
+        \caption{Graphique de k-mers pour la population de VdR}
         \label{fig:esp099}
     \end{minipage}
-    \hspace{-1em}
-    \begin{minipage}[b]{0.33\textwidth}
+    \hspace{-0.5em}
+    \begin{minipage}[b]{0.3\textwidth}
         \centering
         \includegraphics[width=\textwidth]{images/F11018}
-        \caption{F11018}
+        \caption{Graphique de k-mers pour la population de Narbonne}
         \label{fig:f11018}
     \end{minipage}
 \end{figure}
@@ -55,18 +56,17 @@ La courbe bleue représente les k-mers présents dans les \textit{reads} mais pa
 Enfin, la courbe verte représente les k-mers présents dans les \textit{reads} et dans le génome assemblé deux fois.
 Les premières valeurs de k-mers (entre 0 et 3) sont souvent dues à des erreurs de séquençage.
 
-\noindent Pour une population très diverse comme F11018 (\autoref{fig:f11018}), on observe de nombreux k-mers présents dans les \textit{reads} mais pas dans l'assemblage (pic dans la courbe bleue) ainsi qu'une distribution bimodale de la courbe orange (k-mers présents dans les \textit{reads} et dans l’assemblage), comme s'il y avait des sous-populations.
-Dans une population moins diverse comme ESP099 (\autoref{fig:esp099}), on observe un seul pic de k-mers présents dans les \textit{reads} et dans l'assemblage, ce qui indique une population plus homogène.
-On remarque aussi que le mode de la distribution orange est plus éloigné de l'axe des ordonnées et que la courbe bleue est plus basse, ce qui indique que des k-mers présents dans les \textit{reads} mais pas dans l'assemblage sont moins nombreux.
-Enfin pour une population très homogène comme F34065 (\autoref{fig:f34065}), on observe un seul pic de k-mers distant présents dans les \textit{reads} et dans l'assemblage, ce qui indique une population très homogène.
-On retrouve la courbe bleue très proche de l'axe des ordonnées, ce qui indique qu'une faible quantité k-mers présents dans les \textit{reads} mais pas dans l'assemblage.\\
+\noindent Pour une population très homogène comme celle de Salagou (\autoref{fig:f34065}), on observe un seul pic de k-mers distant présents dans les \textit{reads} et dans l'assemblage, ce qui indique une population très homogène.
+On retrouve la courbe bleue très proche de l'axe des ordonnées, ce qui indique qu'une faible quantité k-mers présents dans les \textit{reads} mais pas dans l'assemblage.
+Ces reads sont très probablement des erreurs aléatoires de séquençage.
+Dans une population moins diverse comme celle de VdR (\autoref{fig:esp099}), on observe un seul pic de k-mers présents dans les \textit{reads} et dans l'assemblage, ce qui indique une population plus homogène.
+On remarque aussi que le mode de la distribution orange est plus proche de l'axe des ordonnées et que l'aire sous courbe bleue grandit, ce qui indique que plus des k-mers se retrouve présents dans les \textit{reads} mais pas dans l'assemblage comparé à la population de Salagou.
+Enfin pour une population très diverse comme celle de Narbonne (\autoref{fig:f11018}), on observe de nombreux k-mers présents dans les \textit{reads} mais pas dans l'assemblage (pic dans la courbe bleue) ainsi qu'une distribution bimodale de la courbe orange (k-mers présents dans les \textit{reads} et dans l’assemblage), comme s'il y avait des sous-populations.\\
 
-Je ne montre ici que 3 exemples, mais tous les graphiques de k-mers étaient en accord avec les données préliminaires sur la diversité génétique intra-populationnelle admise précédemment \cite{Siol2007}.
+Je ne montre ici que 3 exemples (\textbf{mettre le reste en annexe}), mais tous les graphiques de k-mers étaient en accord avec les données préliminaires sur la diversité génétique intra-populationnelle admise précédemment \cite{Siol2007}.
 Plus spécifiquement :
 \begin{itemize}
-    \item Pour les populations identifiées comme très diversifiées (similaires à F11018), les profils de k-mers montraient de manière récurrente une distribution bimodale ou très étalée pour les k-mers partagés avec l'assemblage (courbe orange) et un pic distinct pour les k-mers absents de l'assemblage (courbe bleue).
-
-    \item Pour les populations homogènes (similaires à F34065), les graphiques présentaient un pic unique, étroit et de haute multiplicité pour la courbe orange, accompagné d'une courbe bleue quasiment inexistante.
-
-    \item Les populations à diversité intermédiaire (comme ESP099) affichaient des profils intermédiaires, validant leur positionnement sur l'échelle de la diversité génétique.
+    \item Les populations à diversité intermédiaire (comme VdR) affichaient des profils intermédiaires, validant leur positionnement sur l'échelle de la diversité génétique.
+    \item Pour les populations homogènes (similaires à Salagou), les graphiques présentaient un pic unique, étroit et de haute multiplicité pour la courbe orange, accompagné d'une courbe bleue quasiment inexistante.
+    \item Pour les populations identifiées comme très diversifiées (similaires à Narbonne), les profils de k-mers montraient de manière récurrente une distribution bimodale ou très étalée pour les k-mers partagés avec l'assemblage (courbe orange) et un pic distinct pour les k-mers absents de l'assemblage (courbe bleue).
 \end{itemize}

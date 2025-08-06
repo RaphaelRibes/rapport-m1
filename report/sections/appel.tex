@@ -1,3 +1,12 @@
+Après avoir fait un état des lieux des données et des ressources disponibles, ainsi que d'avoir validé la qualité des assemblages, il est temps de passer au cœur du sujet.
+La mesure de l'hétérozygotie résiduelle simplement en divisant le nombre de locus hétérozygotes par le nombre de locus totaux.
+Cette formule simple permet d'obtenir une estimation par individu.
+
+\noindent L'étape de l'appel de variants est cruciale pour obtenir ces informations sur l'hétérozygotie des sites.
+Cette étape nécessite en premier lieu l'alignement des lectures sur un génome de référence.
+C'est sur le choix de ce génome de référence sur lequel nous allons nous concentrer.
+En faisant un alignement et appel sur le génome assemblé puis sur le génome \textit{A17}, on peut ensuite comparer individus par individus et populations par populations les taux d'hétérozygotie résiduelle.
+
 \subsection{Alignement des lectures}\label{subsec:alignement-des-lectures}
 Génère des fichiers \texttt{bam} à partir de fichiers \texttt{fastq.gz} nettoyés et démultiplexés.
 \begin{itemize}
@@ -9,7 +18,7 @@ On peut choisir entre différents algorithmes d'alignement comme \texttt{bwa-mem
 
 \subsection{Appel de variants}\label{subsec:appel-de-variants}
 Génère un fichier \texttt{vcf} à partir des fichiers \texttt{bam} alignés.
-Ce workflow utilise \texttt{HaplotypeCaller} de \texttt{GATK} pour l'appel de variants et est divisé en plusieurs étapes :
+\texttt{GeCKO} utilise \texttt{HaplotypeCaller} de \texttt{GATK} pour l'appel de variants et est divisé en plusieurs étapes :
 
 \begin{itemize}
     \item Un index du génome de référence est créé s'il n'existe pas encore.
@@ -46,8 +55,8 @@ Ce workflow VCF\_FILTERING permet de filtrer le fichier VCF brut obtenu après l
 Différents types de filtres peuvent être appliqués séquentiellement : des filtres au niveau du génotype, des filtres au niveau du site et un filtre au niveau de l'échantillon.
 Plusieurs statistiques supplémentaires au niveau du site seront calculées (y compris certaines relatives à la génétique des populations) et peuvent être utilisées dans une étape finale pour un filtrage supplémentaire des loci.
 
-Je suis parti pour 5 < DP < 30 et QUAL > 30, ça rend très bien pour les \textit{short reads}, mais pour les HiFi, il y à un problème qui doit remonter même à l'étape d'appel de variants.
-
+Nous avons choisi un de ne garder les locus avec une profondeur d'au moins 5 et une qualité de base entre 5 et 30.
+\textbf{J'avoue ne plus me souvenir exactement de pourquoi on met une valeur haute}
 \subsection{Impact sur l'estimation du taux d'hétérozygotie résiduelle}\label{subsec:impact-du-genome-de-reference-sur-le-taux-dheterozygotie-residuelle}
 \begin{figure}[H]
     \centering
@@ -55,17 +64,9 @@ Je suis parti pour 5 < DP < 30 et QUAL > 30, ça rend très bien pour les \texti
     \caption{Comparaison du taux d'hétérozygotie résiduelle entre les génomes de référence assemblé et celui de référence.}
     \label{fig:het_residuelle}
 \end{figure}
-\begin{figure}
-    \centering
-    \includegraphics[width=\textwidth]{images/violin_het}
-    \caption{Distribution du taux d'hétérozygotie résiduelle pour les génomes de référence assemblé et celui de référence.}
-    \label{fig:violin_het}
-\end{figure}
-On retrouve des valeurs proches de 80$\sim$90\% de taux d'hétérozygotie résiduelle pour les HiFi, ont ne les intègrera pas dans ce plot vu que y'a un problème (on en discutera en présentiel).
-Par contre, par un test de \textit{à vu d'oeil} (je ferai un test de student plus tard), on peut voir que le taux d'hétérozygotie résiduelle est très légèrement plus élevé pour le génome de référence que pour celui assemblé, mais ça à pas l'air significatif.
-Il faut que je finisse le script pour faire les autres plots pour faire des meilleures comparaisons entre les populations avec beaucoup d'allogamie et celles avec peu d'allogamie.
 
-\noindent Je trouve que les boxplots c'est pas mal si ont veut comparer toutes les pops.\\
+\textbf{Cette partie là je la developperai un peut plus tard, je suis en train de faire tourner le reste des population pendant que tu lis ceci. Je ferai des nuages de points à la palce et intègrerai les données longu reads directement en rajoutant un point de couleur différent par exemple.}\\
+\textbf{Pareil, pour F34065, quand tu sera en train de lire ça je serai probablement en train d'investiger pourquoi ça marche quand je fais les analyses sur A17 mais pas sur le génome assemblé. Pendant la nuit je vais relancer l'assemblage juste au cas où.}\\
 
 - comparer les profondeurs le long du génome quand on a mappé avec A17 ou le genome local
 \begin{figure}
@@ -74,4 +75,4 @@ Il faut que je finisse le script pour faire les autres plots pour faire des meil
     \caption{Distribution de la fréquence des sites de profondeur pour les lectures courtes de F34065 alignées sur le génome A17.}
     \label{fig:a17-vs-short_reads_f34065}
 \end{figure}
-Je me demande si il faudrait pas utiliser l'aire sous la courbe pour comparer les profondeurs entre les deux génomes de référence.
+\textbf{Je ferai deux plots, un pour les long et un pour les courts, ou toutes les courbes se superpose et on voit le mode min et max, pas le temps ce soir mais d'ici lundi ça sera fait pour laurenne et nath}
