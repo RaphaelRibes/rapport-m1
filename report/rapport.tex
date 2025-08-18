@@ -147,8 +147,7 @@
 
 % Table of contents
 \renewcommand{\contentsname}{Table of Contents}
-
-
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
 \lstset{
     basicstyle=\fontsize{9pt}{12pt}\ttfamily,
     % Other settings you might have for your listings
@@ -176,7 +175,7 @@
 
             % Title with bars
             \hrulefill\\[0.4cm]
-            {\fontsize{25}{22}\textbf{Estimation de l’hétérozygotie résiduelle dans une espèce autogame}}\\[0.4cm]
+            {\fontsize{25}{22}\textbf{Estimation de l'impact du génome de référence sur la mesure l’hétérozygotie résiduelle dans une espèce autogame}}\\[0.4cm]
             \hrulefill
         \end{center}
 
@@ -188,7 +187,7 @@
                 Raphaël \textsc{Ribes}\\
           \end{flushleft}
         \end{minipage}
-        \begin{minipage}{0.5\textwidth}
+        \begin{minipage}{0.57\textwidth}
           \begin{flushright} \large
             \emph{Encadrants:} \\
                 Laurène \textsc{Gay}\\
@@ -224,7 +223,6 @@
 
     \input{sections/introduction}
 
-    \newpage
     \section{Ressources}\label{sec:donnees-et-ressources}
     \input{sections/matetmet}
 
@@ -239,33 +237,13 @@
     \input{sections/appel}
 
 
-    \newpage
     \section{Un mot sur la reproductibilité}\label{sec:pour-ceux-qui-viendront-apres}
-    Avant de conclure, je pense qu'il est important de préciser que j'ai mis un point d'honneur à ce que les résultats de ce stage soient reproductibles.
-    En vue des qualité assez faibles des séquençages courte lecture, il est nécessaire de pouvoir les ré-analyser sans que l'on ait à me recontacter.
-    C'est pour celà que j'ai mis en place dès le départ, des environments \texttt{pixi} pour chaque étape de l'analyse.
-    \texttt{pixi} est un gestionnaire de paquets et un outil de workflow multi-plateforme et multi-langage, construit sur les bases de l'écosystème Conda.
-    Son objectif est d'offrir une expérience de développement exceptionnelle, similaire à des gestionnaires de paquets populaires comme Cargo (Rust), mais pour n'importe quel langage.
-    Il génère automatiquement des fichiers de verrouillage (\texttt{pixi.lock}) qui garantissent que les environnements peuvent être recréés quasiment à l'identique sur différentes machines et à différents moments.
-    Je précise quasiment car en effet, \texttt{pixi} utilise des forges dans lesquelles les paquets sont stockés par différents mainteneurs.
-    Même si les paquets sont sensé être identiques, il n'est pas impossible qu'un mainteneur modifie un paquet sans changer sa version.
+    \input{sections/reprod}
 
-    Pour éviter cela, le mieux aurait été de pouvoir utiliser des images \texttt{Docker} ou \texttt{Singularity} pour chaque étape.
-    Ces dernières permettent de garantir des une reproductibilité quasi totale des environnements.
-    En revanche, des solutions telle que \textit{guix} permettent \og une construction donnée a de forte chances de donner des fichiers identiques bit-à-bit lorsqu’elle est effectuée sur des machines différentes\fg \cite{guixFonctionnalites}.
-    Ces solutions commencent à se faire adoptées mais ne sont encore trop peu utilisées dans le milieu de la bioinformatique.
-
-    Il est requis de pouvoir les traiter efficacement et de manière reproductible.
-    C'est pour cette raison que les \textit{workflows} utilisés pour ces analyses sont tous basés sur \texttt{Snakemake} ainsi que des conteneurs \texttt{Singularity}.
-    Pour ce qui est des autres scripts que j'ai écrits, chacun d'entre eux se trouvent dans un dépôt \texttt{Gitlab} dédié, munit d'un environment \texttt{pixi} ainsi que d'un fichier \texttt{README.md} décrivant son utilisation.
-
-
-    \newpage
     \section{Conclusion et perspectives}\label{sec:conclusion}
-    Comparaison des génomes de référence avec pipeline à Gautier (je pensais l'avoir coller ici mais je l'ai plus faudra que je la retrouve).
-    L'émergence des approches pangénomiques, qui visent à capturer l'intégralité de la diversité génétique au sein d'une espèce en intégrant les génomes de multiples individus, est une réponse.
-    Une compréhension approfondie des implications du choix du génome de référence est essentielle pour garantir la robustesse et l'interprétation correcte des analyses génomiques.
-
+    \input{sections/ccp}
+    % ConClusion Perspective, j'ai même pas fait exprès le jeu de mots ça me fait bien marrer
+    % Sauvez moi je deviendre foudre
 
     \newpage
     \section{Références}\label{sec:references}

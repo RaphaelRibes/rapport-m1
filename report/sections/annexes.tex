@@ -23,40 +23,40 @@ HifiAms et asm4pg utilisent le même pipeline de purge des duplications, qui est
     \label{fig:purge_dupspipeline}
 \end{figure}
 
-\subsection*{Génétique des populations}\label{subsec:genetique_populations}
-Pour mieux comprendre l'impact de cette autofécondation sur la diversité génétique, nous allons nous intéresser au modèle de Wright-Fisher.
-On considère une population d'individus hermaphrodites de taille constante $N$ avec les allènes A de fréquence $p$ et a de fréquence $q$ où $q=1-p$.
-La fraction de descendants de cette population issus d'autofécondation est noté $s$ et $1-s$ pour l'allofécondation.
-Le modèle de Wright-Fisher admet que les générations sont non chevauchantes et que les allèles A et a sont pris au hasard dans la population.
-Il assume aussi que chaque individu participe à la piscine génétique de manière égale.
-En donnant autant de restrictions à ce modèle, il permet de décrire comment la fréquence allélique, en particulier dans des petites populations, fluctue d'une génération à l'autre par chance.
-Le but est de définir une taille efficace d'une population ($N_e$) qui permettrait d'établir un même niveau de dérive génétique que dans une population de taille $N$.
-Contrairement au consensus sur la taille de la population, la taille efficace prend en compte un sexe ratio inégal et une taille variable.
-
-\noindent Due à une présence d'autofécondation, on introduit le paramètre $F_{is}$ représentant le déficit d'hétérozygotie comparée à une population entièrement allofécondante.
-Ce paramètre prend pour valeur à l'équilibre $F_{is} = \frac{s}{2-s}$.
-\newtcbtheorem[auto counter,number within=section]{theo}%
-  {Theorem}{fonttitle=\bfseries\upshape, fontupper=\slshape,
-     arc=0mm, colback=blue!5!white,colframe=blue!75!black}{theorem}
-
-\begin{theo}{Taille Efficace d'une Population ($N_e$)}{TEP}
-    La taille efficace d'une population est la taille d'une population idéale évoluant sous le modèle de Wright-Fisher.
-    Cette dernière devrait montrer un taux de dérive génétique identique à celui d'une population réelle.
-    Elle est définie par la formule suivante :
-    \begin{equation*}
-        \tcbhighmath{N_e=\frac{N}{1+F_{is}}}\label{eq:Ne}
-    \end{equation*}
-
-    \centering
-    Étant donné que $0 \leq s \leq 1$ alors $0 \leq F_{is} \leq 1$, donc
-    \begin{equation*}
-        \tcbhighmath{\frac{N}{2} \leq N_e \leq N \label{eq:border_ne}}
-    \end{equation*}
-\end{theo}
-En effet, dans une population complètement autogame ($s=1$), la population effective est réduite de moitié par rapport une population complètement allogame ($s=0$).
-Cette réduction de la taille efficace est signe d'une perte de diversité génétique et ainsi d'une dérive génétique plus importante.\\
-
-On comprend désormais qu'un fort taux d'autofécondation entraîne baisse de la taille efficace de la population qui décrit donc une perte de diversité génétique.
-Cette perte de diversité génétique se traduit par une forte diminution de l'hétérozygotie.
-Cet excès d’homozygote est traduit par la subdivision de la population en plusieurs populations qui n’échange pas ou peu de gamètes.
-Ce phénomène est décrit comme l’effet Wahlund.
+%\subsection*{Génétique des populations}\label{subsec:genetique_populations}
+%Pour mieux comprendre l'impact de cette autofécondation sur la diversité génétique, nous allons nous intéresser au modèle de Wright-Fisher.
+%On considère une population d'individus hermaphrodites de taille constante $N$ avec les allènes A de fréquence $p$ et a de fréquence $q$ où $q=1-p$.
+%La fraction de descendants de cette population issus d'autofécondation est noté $s$ et $1-s$ pour l'allofécondation.
+%Le modèle de Wright-Fisher admet que les générations sont non chevauchantes et que les allèles A et a sont pris au hasard dans la population.
+%Il assume aussi que chaque individu participe à la piscine génétique de manière égale.
+%En donnant autant de restrictions à ce modèle, il permet de décrire comment la fréquence allélique, en particulier dans des petites populations, fluctue d'une génération à l'autre par chance.
+%Le but est de définir une taille efficace d'une population ($N_e$) qui permettrait d'établir un même niveau de dérive génétique que dans une population de taille $N$.
+%Contrairement au consensus sur la taille de la population, la taille efficace prend en compte un sexe ratio inégal et une taille variable.
+%
+%\noindent Due à une présence d'autofécondation, on introduit le paramètre $F_{is}$ représentant le déficit d'hétérozygotie comparée à une population entièrement allofécondante.
+%Ce paramètre prend pour valeur à l'équilibre $F_{is} = \frac{s}{2-s}$.
+%\newtcbtheorem[auto counter,number within=section]{theo}%
+%  {Theorem}{fonttitle=\bfseries\upshape, fontupper=\slshape,
+%     arc=0mm, colback=blue!5!white,colframe=blue!75!black}{theorem}
+%
+%\begin{theo}{Taille Efficace d'une Population ($N_e$)}{TEP}
+%    La taille efficace d'une population est la taille d'une population idéale évoluant sous le modèle de Wright-Fisher.
+%    Cette dernière devrait montrer un taux de dérive génétique identique à celui d'une population réelle.
+%    Elle est définie par la formule suivante :
+%    \begin{equation*}
+%        \tcbhighmath{N_e=\frac{N}{1+F_{is}}}\label{eq:Ne}
+%    \end{equation*}
+%
+%    \centering
+%    Étant donné que $0 \leq s \leq 1$ alors $0 \leq F_{is} \leq 1$, donc
+%    \begin{equation*}
+%        \tcbhighmath{\frac{N}{2} \leq N_e \leq N \label{eq:border_ne}}
+%    \end{equation*}
+%\end{theo}
+%En effet, dans une population complètement autogame ($s=1$), la population effective est réduite de moitié par rapport une population complètement allogame ($s=0$).
+%Cette réduction de la taille efficace est signe d'une perte de diversité génétique et ainsi d'une dérive génétique plus importante.\\
+%
+%On comprend désormais qu'un fort taux d'autofécondation entraîne baisse de la taille efficace de la population qui décrit donc une perte de diversité génétique.
+%Cette perte de diversité génétique se traduit par une forte diminution de l'hétérozygotie.
+%Cet excès d’homozygote est traduit par la subdivision de la population en plusieurs populations qui n’échange pas ou peu de gamètes.
+%Ce phénomène est décrit comme l’effet Wahlund.

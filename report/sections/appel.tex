@@ -1,24 +1,52 @@
-Après avoir fait un état des lieux des données et des ressources disponibles, ainsi que d'avoir validé la qualité des assemblages, il est temps de passer au cœur du sujet.
-La mesure de l'hétérozygotie résiduelle simplement en divisant le nombre de locus hétérozygotes par le nombre de locus totaux.
-Cette formule simple permet d'obtenir une estimation par individu.
+En m’appuyant sur les assemblages réalisés en \textsuperscript{1ère} partie, dont j’ai validé la qualité, ainsi que sur les connaissances sur la diversité intra-populationnelle acquises à l’aide des k-mers, je peux à présent déterminer l’hétérozygotie résiduelle observée.
+Cette dernière se mesure simplement à partir des génotypes individuels, en divisant le nombre de locus hétérozygotes par le nombre de locus totaux, ce qui nous permet d’obtenir une estimation de l’hétérozygotie résiduelle par individu.
 
 \noindent L'étape de l'appel de variants est cruciale pour obtenir ces informations sur l'hétérozygotie des sites.
 Cette étape nécessite en premier lieu l'alignement des lectures sur un génome de référence.
 C'est sur le choix de ce génome de référence sur lequel nous allons nous concentrer.
-En faisant un alignement et appel sur le génome assemblé puis sur le génome \textit{A17}, on peut ensuite comparer individus par individus et populations par populations les taux d'hétérozygotie résiduelle.
+En faisant un alignement et appel sur le génome assemblé de la population d'origine de l'individu puis sur le génome \textit{A17}, on peut ensuite comparer individus par individus et populations par populations les taux d'hétérozygotie résiduelle.
 
 \subsection{Alignement des lectures}\label{subsec:alignement-des-lectures}
-Génère des fichiers \texttt{bam} à partir de fichiers \texttt{fastq.gz} nettoyés et démultiplexés.
+L’alignement des lectures sur un génome de référence va générer des fichiers au format \textit{.bam} à partir de fichiers \texttt{fastq.gz} contenant les \textit{short reads} nettoyés et démultiplexés.
 \begin{itemize}
-    \item Un index du génome de référence fournie est créé s'il n'existe pas encore.
-    \item Les reads sont mappés à la référence, les fichiers \texttt{bam}s résultants sont triés, les doublons sont supprimés si nécessaire, les reads sont filtrés et les fichiers \texttt{bam}s finaux sont indexés.
-    \item Un rapport \texttt{MultiQC} est créé, montrant les nombres de lectures et la qualité après l'étape de mappage.
+    \item Un index du génome de référence fourni est créé s'il n'existe pas encore.
+    \item Les reads sont alignés sur la référence, les fichiers \texttt{bam}s résultants sont triés avec la possible suppression de doublons de PCR par exemple.
+    Les reads sont ensuite filtrés et les fichiers \texttt{bam}s finaux sont indexés.
+    \item Un rapport \texttt{MultiQC} est créé, montrant les nombres de lectures et la qualité après l'étape de mapping.
 \end{itemize}
 On peut choisir entre différents algorithmes d'alignement comme \texttt{bwa-mem2\_mem}, \texttt{bwa\_mem}, \texttt{bowtie2} et \texttt{minimap2}, on utilisera ce dernier.
 
+\noindent Après avoir réalisé cette étape d'alignement, on peut visualiser la distribution des profondeurs par position pour les \textit{long reads} (\autoref{fig:long_reads}) et les \textit{short reads} (\autoref{fig:short_reads}).
+Pour ce faire, je réalise une première étape de prétraitement avec \texttt{samtools depth -a} pour obtenir la profondeur de chaque position du génome.
+L'option \texttt{-a} permet de conserver les positions avec une profondeur nulle, ce qui est important pour la visualisation.
+Ensuite, je compte le nombre de sites pour chaque profondeur et je réalise un graphique avec \texttt{pyplot} de \texttt{matplotlib}.
+Tout le code est disponible sur mon \href{https://gitlab.etu.umontpellier.fr/RaphaelRibes/plotmapping.git}{\underline{\textit{Gitlab}}}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/A17-vs-long_reads_lowest_highest_mode}
+    \vspace{-0.5em}
+    \caption{Distribution des profondeurs par position pour les \textit{long reads}.}
+    \label{fig:long_reads}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/A17-vs-short_reads_lowest_highest_mode}
+    \vspace{-0.5em}
+    \caption{Distribution des profondeurs par position pour les \textit{short reads}.}
+    \label{fig:short_reads}
+\end{figure}
+
+Ici, je ne représente que les profondeurs après alignement sur le génome de référence A17 car les profondeurs sont très similaires entre les génomes assemblés et A17 (je les rajouterai en annexe).
+En comparant les profondeurs de séquençage mesurées après mapping pour les longs reads (Figure 9) et les reads courts (Figure 10), on remarque une profondeur globalement faible pour les reads courts comparativement aux reads longs.
+Une profondeur par individu de 10X semble suffisante pour l’appel de variants, même si une plus grande profondeur aurait été plus favorable pour détecter avec confiance les rares sites hétérozygotes.
+
 \subsection{Appel de variants}\label{subsec:appel-de-variants}
-Génère un fichier \texttt{vcf} à partir des fichiers \texttt{bam} alignés.
-\texttt{GeCKO} utilise \texttt{HaplotypeCaller} de \texttt{GATK} pour l'appel de variants et est divisé en plusieurs étapes :
+
+Une fois les lectures alignées, l'étape suivante est l'appel de variants.
+Cette procédure génère un fichier \texttt{vcf} à partir des fichiers \texttt{bam} alignés.
+\texttt{GeCKO} \cite{ardisson_gecko_2024} utilise \texttt{HaplotypeCaller} de \texttt{GATK} pour l'appel de variants et est divisé en plusieurs étapes :
 
 \begin{itemize}
     \item Un index du génome de référence est créé s'il n'existe pas encore.
@@ -27,37 +55,40 @@ Génère un fichier \texttt{vcf} à partir des fichiers \texttt{bam} alignés.
     \item L'appel de variants par échantillon est effectué avec la fonction GATK HaplotypeCaller.
     \item Une base de données provenant de l'appel de variants par échantillon est générée avec la fonction GATK GenomicsDBImport, et une liste des chromosomes ou des contigs du génome de référence est créée.
     \item L'appel de variants pour tous les échantillons est effectué avec la fonction GATK GenotypeGVCFs, créant un seul fichier vcf.
-    \item À partir des statistiques de variants calculées par GATK, des histogrammes sont créés pour estimer la qualité de l'appel de variants avant filtration, ainsi qu'un boxplot de la profondeur observée à chaque génotype et un graphique montrant les variants détectés positionnés le long des contigs du génome de référence.
+    \item À partir des statistiques de variants calculées par GATK, des histogrammes sont créés pour estimer la qualité de l'appel de variants avant filtration, ainsi qu'un boxplot de la profondeur observée à chaque position et un graphique montrant les variants détectés positionnés le long des contigs du génome de référence.
 \end{itemize}
 
 Cette étape possède un problème majeur : \texttt{GATK HaplotypeCaller} n'est pas adapté pour les données de séquençage \textit{PacBio} HiFi.
-Pour résoudre ce problème, j'ai décidé d'utiliser \texttt{DeepVariant} qui permet d'appeler les variants à partir de données de séquençage \texttt{PacBio}\textrademark HiFi en plus de données de séquençage \textit{short reads}.
+Pour résoudre ce problème, j'ai décidé d'utiliser \texttt{DeepVariant} qui permet d'appeler les variants à partir de données de séquençage \texttt{PacBio}\textrademark HiFi en plus des données de séquençage \textit{short reads}.
 En revanche, un autre problème qui existait déja avec \texttt{GATK HaplotypeCaller} est que l'appel de variants est très long.
 Une étape de l'appel de variants prend environ 8 heures, et il y en à 20 à faire par population sachant que je ne peux paralléliser que 4 à la fois.
-Sachant qu'il y à un total de 8 populations et que je dois le faire sur le génome assemblé et celui de référence, j'ai un total d'approximativement 640 heures de calcul en continu rien que pour cette étape.
+Sachant qu'il y a un total de 8 populations et que je dois le faire sur le génome assemblé et celui de référence, j'ai un total d'approximativement 640 heures de calcul en continu rien que pour cette étape.
 En cumulant le temps pour le mapping, le nettoyage et l'appel de variants, on arrive à un total d'environ 736 heures de calcul en continu uniquement pour l'appel de variants avec les \textit{short reads} soit presque 5 semaines.
-Sachant qu'il y aura évidement des temps morts et que certaines étapes risque de devoir être relancées, il est nécessaire de trouver une solution pour réduire ce temps de calcul.
+J'ai donc trouvé une solution pour réduire ce temps de calcul.
 
-Le cluster \texttt{LR@Meso} possède une partition avec deux GPUs NVIDIA\textrademark A100 80Go, j'ai décidé de les metres à profit pour l'appel de variants.
-Pour ce faire, j'ai utilisé la suite d'outils \texttt{Clara Parabricks} (v4.5.1) qui comprend une implémentation d'\texttt{DeepVariant} optimisée pour les GPUs.
-Ce faisant ainsi, j'ai pu réduire par 60 le temps d'appel de variants, passant de 8 heures à environ 8 minutes par échantillon.
+Le cluster \texttt{Meso@LR} possède une partition avec deux GPUs NVIDIA\textrademark A100 80Go, j'ai décidé de les mettre à profit pour l'appel de variants.
+Pour ce faire, j'ai utilisé la suite d'outils \texttt{Clara Parabricks} (v4.5.1) qui comprend une implémentation de \texttt{DeepVariant} optimisée pour les GPUs.
+J'ai pu ainsi réduire par 60 le temps d'appel de variants, passant de 8 heures à environ 8 minutes par échantillon.
 En revanche, je ne peux paralléliser que 2 échantillons à la fois, ce qui donne une réduction plus aux alentours de 30 fois le temps d'appel de variants avec le matériel actuel.
 
 \noindent Changer de \texttt{GATK HaplotypeCaller} à \texttt{DeepVariant} nécessite de rajouter des étapes supplémentaires au pipeline.
 En effet, il faut indexer les fichier \texttt{gvcf} avec \texttt{indexgvcf} présent lui aussi dans \texttt{Clara Parabricks}.
 La fusion des fichiers \texttt{gvcf} se faisait avec \texttt{GenomicsDBImport} de \texttt{GATK}, il faut le remplacer par \texttt{GLNexus} ce qui permet aussi de passer de 9h à 1h30 de calcul pour cette étape.\\
 
-Toutes ces modifications sont présentes sur la \textit{fork} du pipeline \texttt{GeCKO} sur \href{https://github.com/RaphaelRibes/GeCKO-MTruncatula}{\underline{Github}}.
+Toutes ces modifications sont présentes sur un \textit{fork} du pipeline \texttt{GeCKO} que j'ai mis sur \href{https://github.com/RaphaelRibes/GeCKO-MTruncatula}{\underline{Github}}.
 Ces dernières ont permis de passer l'appel de variants de l'étape la plus longue du pipeline à l'étape la plus rapide.
 
 \subsection{Filtrage des variants}\label{subsec:filtrage-des-variants}
-Ce workflow VCF\_FILTERING permet de filtrer le fichier VCF brut obtenu après l'étape d'appel de variants.
+Le workflow VCF\_FILTERING permet de filtrer le fichier VCF brut obtenu après l'étape d'appel de variants.
 Différents types de filtres peuvent être appliqués séquentiellement : des filtres au niveau du génotype, des filtres au niveau du site et un filtre au niveau de l'échantillon.
 Plusieurs statistiques supplémentaires au niveau du site seront calculées (y compris certaines relatives à la génétique des populations) et peuvent être utilisées dans une étape finale pour un filtrage supplémentaire des loci.
 
-Nous avons choisi un de ne garder les locus avec une profondeur d'au moins 5 et une qualité de base entre 5 et 30.
-\textbf{J'avoue ne plus me souvenir exactement de pourquoi on met une valeur haute}
+Nous avons choisi un de ne garder que les locus avec une qualité d'au moins 30 et une profondeur de base entre 5 et 30.
+
 \subsection{Impact sur l'estimation du taux d'hétérozygotie résiduelle}\label{subsec:impact-du-genome-de-reference-sur-le-taux-dheterozygotie-residuelle}
+A partir des deux fichiers vcf filtrés obtenus pour chaque population avec alignement sur les références assemblées ou sur A17, on peut calculer le taux d’hétérozygotie résiduelle pour chaque individu (nombre de locus hétérozygotes / nombre de locus total).
+Par manque de temps, les résultats sur lectures longues ne sont pas présentés ici.
+La \autoref{fig:het_residuelle} représente la distribution de l’hétérozygotie résiduelle pour chaque population et chaque référence.
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{images/het_residuelle}
@@ -65,14 +96,25 @@ Nous avons choisi un de ne garder les locus avec une profondeur d'au moins 5 et 
     \label{fig:het_residuelle}
 \end{figure}
 
-\textbf{Cette partie là je la developperai un peut plus tard, je suis en train de faire tourner le reste des population pendant que tu lis ceci. Je ferai des nuages de points à la palce et intègrerai les données longu reads directement en rajoutant un point de couleur différent par exemple.}\\
-\textbf{Pareil, pour F34065, quand tu sera en train de lire ça je serai probablement en train d'investiger pourquoi ça marche quand je fais les analyses sur A17 mais pas sur le génome assemblé. Pendant la nuit je vais relancer l'assemblage juste au cas où.}\\
-
-- comparer les profondeurs le long du génome quand on a mappé avec A17 ou le genome local
-\begin{figure}
+Pour la différence des taux d'hétérozygotie résiduelle entre les deux génomes de référence, j'ai essayé deux formules différentes.
+Pour n le nombre d'individus dans une population, $Hasm_{i}$ le taux d'hétérozygotie résiduelle pour l'individu i du génome assemblé et $HA17_{i}$ le taux d'hétérozygotie résiduelle pour l'individu i du génome de référence \textit{A17}.
+\[
+    D_i = \frac{Hasm_{i} - HA17_{i}}{HA17_{i}}
+\]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\textwidth]{images/A17-vs-short_reads_F34065}
-    \caption{Distribution de la fréquence des sites de profondeur pour les lectures courtes de F34065 alignées sur le génome A17.}
-    \label{fig:a17-vs-short_reads_f34065}
+    \includegraphics[width=\textwidth]{images/het_diff_simpl}
+    \caption{Comparaison de la différence du taux d'hétérozygotie entre les génomes de référence assemblé et celui de référence en fonction des populations.}
+    \label{fig:het_diff_simpl}
 \end{figure}
-\textbf{Je ferai deux plots, un pour les long et un pour les courts, ou toutes les courbes se superpose et on voit le mode min et max, pas le temps ce soir mais d'ici lundi ça sera fait pour laurenne et nath}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/het_diff_violin}
+    \caption{Comparaison de la différence du taux d'hétérozygotie entre les génomes de référence assemblé et celui de référence en fonction des populations.}
+    \label{fig:het_diff_violin}
+\end{figure}
+
+\textbf{Violon ou box?}
+\textbf{Je vais bosser sur cette partie cette aprem rajouter des tests toussa toussa.}
+On voit que la différence du taux d'hétérozygotie entre les deux génomes de référence est très faible sauf pour Durban où le génome assemblé est moins hétérozygote que la référence \textit{A17}, ce qui est attendu.
+On peut difficilement conclure en revanche sur les autres populations, car la différence est très faible.

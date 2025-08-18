@@ -1,0 +1,18 @@
+Avant de conclure, je pense qu'il est important de préciser que j'ai mis un point d'honneur à ce que les résultats de ce stage soient reproductibles.
+J'ai mis en place dès le départ, des environments \texttt{pixi} pour chaque étape de l'analyse.
+\texttt{pixi} est un gestionnaire de paquets et un outil de workflow multi-plateforme et multi-langage, construit sur les bases de l'écosystème Conda.
+Son objectif est d'offrir une expérience de développement exceptionnelle, similaire à des gestionnaires de paquets populaires comme Cargo (Rust), mais pour n'importe quel langage.
+Il génère automatiquement des fichiers de verrouillage (\texttt{pixi.lock}) qui garantissent que les environnements peuvent être recréés quasiment à l'identique sur différentes machines et à différents moments.
+Je précise quasiment car en effet, \texttt{pixi} utilise des forges dans lesquelles les paquets sont stockés par différents mainteneurs.
+Même si les paquets sont censés être identiques, il n'est pas impossible qu'un mainteneur modifie un paquet sans changer sa version.
+
+Pour éviter cela, le mieux aurait été de pouvoir utiliser des images \texttt{Docker} ou \texttt{Singularity} pour chaque étape.
+Ces dernières permettent de garantir une reproductibilité quasi totale des environnements.
+En revanche, des solutions telles que \textit{guix} permettent \og une construction donnée a de forte chances de donner des fichiers identiques bit-à-bit lorsqu’elle est effectuée sur des machines différentes\fg \cite{guixFonctionnalites}.
+Ces solutions commencent à être adoptées, mais ne sont encore que peu utilisées dans le milieu de la bioinformatique.
+
+Il est requis de pouvoir traiter toutes les données efficacement et de manière reproductible.
+C'est pour cette raison que les \textit{workflows} utilisés pour ces analyses sont tous basés sur \texttt{Snakemake} ainsi que des conteneurs \texttt{Singularity}.
+Pour ce qui est des autres scripts que j’ai écrits, ils sont tous stockés dans un dépôt \texttt{Gitlab} dédié, muni d’un environnement \texttt{pixi} ainsi que d’un fichier \texttt{README.md} décrivant son utilisation.
+
+Voici la liste avec leurs liens respectifs : je le ferai plus tard.

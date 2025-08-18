@@ -1,23 +1,23 @@
 L'assemblage de génome est une étape cruciale et compliquée, permettant de reconstruire le génome d'un organisme à partir de données de séquençage.
-Dans chaque populations, un individu a été séquencés en \textit{long reads} avec la technologie \textit{PacBio}\textrademark HiFi.
-Dans cette partie, cet individu sera assemblé en un génome de référence pour la population.
-Le pipeline \texttt{Asm4pg} \cite{genomasm4pg} est un workflow automatisé et reproductible conçu pour l'assemblage de génomes, spécifiquement adapté aux applications pangénomiques, utilisant des données \textit{PacBio}\textrademark HiFi.
+Dans chaque population, un individu a été séquencé en \textit{long reads} avec la technologie \textit{PacBio}\textrademark HiFi.
+Dans cette partie, je vais développer les étapes qui m'ont permis d'assembler cet individu pour en faire un génome.
+Le pipeline \texttt{Asm4pg} \cite{genomasm4pg} est un workflow automatisé et reproductible conçu pour l'assemblage de génomes, utilisant des données \textit{PacBio}\textrademark HiFi.
 Il utilise Snakemake pour gérer efficacement le processus d'assemblage et génère un rapport HTML détaillant les statistiques clés de l'assemblage.
 
-\subsection{Assemblage de lecture longues}\label{subsec:pipeline-d'assemblage-de-longs-reads}
+\subsection{Assemblage de lectures longues}\label{subsec:pipeline-d'assemblage-de-longs-reads}
 
 \texttt{Asm4pg} prend en entrée des fichiers au format \texttt{FASTA}, \texttt{FASTQ} ou \texttt{BAM} contenant des lectures de séquençage \textit{PacBio}\textrademark HiFi.
 Il va homogénéiser les fichiers d'entrée en un fichier \texttt{FASTA} compressé contenant les lectures de séquençage.
-Il est à noter qu'un contrôle de la qualité des data brute est réalisée avec \texttt{fastqc} et \texttt{longQC} avant de procéder aux prochaines étapes.\\
+Il est à noter qu'un contrôle de la qualité des données brutes est réalisée avec \texttt{fastqc} et \texttt{longQC} avant de procéder aux prochaines étapes.\\
 
-\noindent La seconde étape consiste à assembler le génome avec par le logiciel \texttt{hifiasm} \cite{cheng_haplotype-resolved_2021, kronenberg_extended_2021, cheng_scalable_2024} qui est logiciel d'assemblage \textit{de novo} conçu spécifiquement pour exploiter les lectures longues de haute fidélité \cite{cheng_haplotype-resolved_2021}.
-Il commence par réaliser une correction d'erreurs sur les lectures HiFi, préservant les variants hétérozygotes informatifs.
+\noindent La seconde étape consiste à assembler le génome avec le logiciel \texttt{hifiasm} \cite{cheng_haplotype-resolved_2021, kronenberg_extended_2021, cheng_scalable_2024} qui est un logiciel d'assemblage \textit{de novo} conçu spécifiquement pour exploiter les lectures longues de haute fidélité \cite{cheng_haplotype-resolved_2021}.
+Il commence par réaliser une correction d'erreurs sur les lectures HiFi en séparant les différences biologiques dites réelles (locus hétérozygotes), des erreurs de séquençage, préservant ainsi les variants hétérozygotes informatifs.
 Le fichier \texttt{GFA} de sortie est converti en un fichier \texttt{FASTA} contenant les contigs assemblés.
-Normalement, \texttt{hifiasm} va réaliser une étape de purge des duplications avec \texttt{purge\_dups} pour purger les haplotigs et les chevauchements \cite{HifiasmFAQ}
-Ces méthodes de purges (\autoref{subsec:purge_dups}) sur des génomes très homozygotes comme \textit{M. truncatula} peuvent créer des haplotypes de taille très différent.
-En utilisant une région répétée comme un pont, il va connecter deux autres régions qui sont en réalité très éloignées.
-Il crée ainsi une longue séquence unique là où il devrait y en avoir plusieurs créant ainsi dans le cas de génome homozygote, des contigs chimériques.
-Ces pour ces raisons que j'ai décidé de ne pas utiliser cette étape de purge des duplications.
+Normalement, \texttt{hifiasm} va réaliser une étape de purge des duplications avec \texttt{purge\_dups} pour purger les haplotigs et les chevauchements en se basant sur la profondeur \cite{HifiasmFAQ}.
+Ces méthodes de purges (\autoref{subsec:purge_dups}, \textbf{y'a un problème avec le référencement ici je règle ça cette aprem}) sur des génomes très homozygotes comme \textit{M. truncatula} peuvent créer des haplotypes de taille très différentes.
+En effet, en utilisant une région répétée comme un pont, il va connecter deux autres régions qui sont en réalité très éloignées.
+Il crée ainsi une longue séquence unique là où il devrait y en avoir plusieurs créant ainsi, des contigs chimériques.
+C'est pour ces raisons que j'ai décidé de ne pas utiliser cette étape de purge des duplications.
 
 \begin{wrapfigure}{r}{0.5\textwidth}
     \centering
@@ -29,16 +29,16 @@ Ces pour ces raisons que j'ai décidé de ne pas utiliser cette étape de purge 
 \end{wrapfigure}
 
 \vspace{1em}
-\texttt{hifiasm} effectue en suite un alignement de chevauchement entre toutes les lectures pour construire un graphe (\autoref{fig:cropped-accurate-hifi-string-graph-combining-pacbio-hifi-and-ont-ultra-long-reads}-a).
+\texttt{hifiasm} effectue ensuite un alignement de chevauchement entre toutes les lectures pour construire un graphe (\autoref{fig:cropped-accurate-hifi-string-graph-combining-pacbio-hifi-and-ont-ultra-long-reads}-a).
 Chaque nœud représente une lecture orientée et chaque arête représente un chevauchement cohérent entre deux lectures.
 Il représente les paires d'allèles hétérozygotes sous forme de "bulles" dans le graphe avec pour but de conserver la continuité de tous les haplotypes, et non pas seulement d'un seul.
 \vspace{1em}
 
-Une fois les lectures longues assemblées en contigs, on va essayer de les placer sur un génome de référence pour obtenir les différents chromosomes.
-Pour ce faire, on va utiliser le logiciel \texttt{ragtag} \cite{Alonge2022} est utilisé pour générer un \textit{scaffold} à partir de l'assemblage de \texttt{hifiasm} et d'une référence, ici \textit{A17}.
-Il va ordonner, orienter et positionner les contigs de l'assemblage sur \textit{A17} en y intercalant des "N" pour représenter les régions manquantes.
-On obtient au final un fichier \texttt{FASTA} avec dedans les différents chromosomes de l'assemblage et les contigs non placés.
-J'ai ensuite développé un script \texttt{Rust} pour séparer ces contigs non placés du \textit{scaffold} de ceux qui l'ont été.
+Une fois les lectures longues assemblées en contigs, on va positionner ces derniers les uns par rapport aux autres en se basant sur le génome de référence afin de reconstruire les chromosomes.
+Pour ce faire, on va utiliser le logiciel \texttt{ragtag} \cite{Alonge2022} pour générer un \textit{scaffold} à partir de l'assemblage de \texttt{hifiasm} et d'une référence, ici \textit{A17}.
+\texttt{Ragtag} va ordonner, orienter et positionner les contigs de l'assemblage sur \textit{A17} en y intercalant des "N" pour représenter les régions manquantes.
+On obtient au final un fichier \texttt{FASTA} contenant les différents chromosomes de l'assemblage et les contigs non placés.
+J'ai ensuite développé un script \texttt{Rust} pour séparer ces contigs non placés de ceux qui l'ont été.
 Ces derniers seront utilisés pour la suite des analyses.
 
 \noindent Vient enfin la phase de contrôle qualité de l'assemblage (\autoref{fig:asm4pg_quality_control}) qui aboutit à la génération d'un rapport \texttt{HTML}.
@@ -50,17 +50,17 @@ Ces derniers seront utilisés pour la suite des analyses.
     \label{fig:asm4pg_quality_control}
 \end{figure}
 
-\noindent Voici un rapide récapitulatif des fonctions de chaque outil :
+\noindent Voici un rapide récapitulatif des fonctions de chaque outil utilisé pour évaluer la qualité de l’assemblage :
 \begin{itemize}
-    \item \texttt{BUSCO} \cite{Manni2021} : évalue l'exhaustivité de l'assemblage du génome en le comparant à un ensemble de gènes uniques, orthologues au clade visé.
-    \item \texttt{genometools} \cite{Gremme2013} : permet de réaliser des statistiques sur l'assemblage.
+    \item \texttt{BUSCO} \cite{Manni2021} : évalue l'exhaustivité de l'assemblage du génome en le comparant à un ensemble de gènes uniques orthologues au clade ciblé, ici les \textit{Fabales}.
+    \item \texttt{genometools} \cite{Gremme2013} : permet de réaliser des statistiques sur les séquences \textit{long read} et leur contiguïté.
     \item \texttt{telomere identification} : il permet d'identifier les télomères dans l'assemblage.
     \item \texttt{LTR finder} \cite{Xu2007} et \texttt{LTR retriever} \cite{Ou2018} : trouve et identifie les rétrotransposons de type LTR.
     \item \texttt{jellyfish} \cite{Marcais2011} : compte les k-mers dans les reads.
-    \item \texttt{KAT} \cite{Mapleson2017} : suite d'outils qui analysent le génome en utilisant le kmers comptés par \texttt{jellyfish}.
-    \item \texttt{genomescope} \cite{Vurture2017} : permet d'estimer rapidement les caractéristiques générales d'un génome basé sur le compte de kmer de \texttt{jellyfish}.
-    \item \texttt{Meryl} \cite{Rhie2020} : compte les kmers.
-    \item \texttt{Merqury} \cite{Rhie2020} : similaire à \texttt{KAT} mais basé sur le nombre de kmer de \texttt{Meryl}.
+    \item \texttt{KAT} \cite{Mapleson2017} : suite d'outils qui analysent le génome en utilisant les k-mers comptés par \texttt{jellyfish}.
+    \item \texttt{genomescope} \cite{Vurture2017} : permet d'estimer rapidement les caractéristiques générales d'un génome basé sur le compte de k-mer de \texttt{jellyfish}.
+    \item \texttt{Meryl} \cite{Rhie2020} : compte les k-mers.
+    \item \texttt{Merqury} \cite{Rhie2020} : similaire à \texttt{KAT} mais basé sur le nombre de k-mers de \texttt{Meryl}.
 \end{itemize}
 
 \noindent Au final, on retrouve donc le génome assemblé et un rapport \texttt{HTML} contenant les statistiques d'assemblage.
@@ -73,8 +73,8 @@ Ces derniers seront utilisés pour la suite des analyses.
     language=yaml,
     basicstyle=\fontsize{9pt}{12pt}\ttfamily]
 samples:
-  F11018:
-    reads: /path/to/data/F11018.bam
+  Narbonne:
+    reads: /path/to/data/Narbonne.bam
     busco_lineage: fabales_obd10
     run_ragtag: true
     assembly_purge_force: 0
@@ -93,21 +93,20 @@ Voici une rapide description des paramètres :
 \end{itemize}
 
 \subsection{Modifications apportées}\label{subsec:modifications-apportees}
-Ce pipeline est conçus pour analyser des individus diploïdes et donc, manipuler deux haplotypes.
+Ce pipeline est conçu pour analyser des individus diploïdes et donc, manipuler deux haplotypes.
 Or le génome de \textit{M. truncatula} est tellement homozygote que \texttt{hifiasm} ne sort qu'un seul haplotype.
-Deux solutions s'offrent à nous.\\
+Deux solutions s'offrent à nous.
 
 \noindent La première est de simplement de dupliquer l'haplotype donné par \texttt{hifiasm} en lui donnant le nom attendu par le pipeline.
 Cette méthode a pour avantage d'être très simple à implémenter, mais va réaliser la même analyse deux fois.
-C'est la méthode que j'ai utilisée en premier lieu, mais il faut évidement trouver une solution plus efficace.
+C'est la méthode que j'ai utilisé en premier lieu.
 
-\noindent La seconde est de modifier les fichiers attendus par le reste du pipeline.
-Pour ce faire, il faut donc changer le nombre d'\textit{input} et \textit{output} attendus pour chaque règle à partir de \texttt{GFA to fasta}.
-Ainsi, on obtient un pipeline permettant l'analyse de génome très homozygote, réutilisable pour d'autres espèces.
-J'ai ainsi réalisé un \textit{fork} de \texttt{Asm4pg} sur la forge de l'\texttt{INRAE} pour y intégrer ces modifications.
-
+\noindent J’ai par la suite mis en place une seconde solution en modifiant les fichiers attendus par le reste du pipeline.
+Pour ce faire, j'ai modifié le nombre d'\textit{input} et \textit{output} attendus pour chaque règle à partir de \texttt{GFA to fasta}.
+Ainsi, on obtient un pipeline permettant l'analyse de génomes très homozygotes, réutilisable pour d'autres espèces.
+J'ai réalisé un \href{https://forge.inrae.fr/asm4pg/GenomAsm4pg.git}{\underline{\textit{fork}}} de \texttt{Asm4pg} sur la forge de l'\texttt{INRAE} pour y intégrer ces modifications.
 \subsection{Statistiques d'assemblage}\label{subsec:statistiques-d'assemblage}
-Le tableau \autoref{tab:assemblage_stats_modifie} présente les statistiques d'assemblage des contigs pour différentes populations de \textit{M. truncatula}.
+Le \autoref{tab:assemblage_stats_modifie} présente les statistiques d'assemblage des contigs pour différentes populations de \textit{M. truncatula}.
 J'appelle ici PLC la taille du plus long contig, LAI l'indice d'assemblage des rétrotransposons LTR et \texttt{BUSCO} le pourcentage de gènes orthologues présents dans l'assemblage.
 
 \begin{table}[h!]
@@ -127,21 +126,23 @@ Salse & 504.43 & 8.52 & 19 & 21.74 & 15.52 & 99.7 \\
 Durban & 493.19 & 2.74 & 46 & 12.29 & 13.79 & 99.5 \\
 Banyuls & 552.52 & 1.91 & 76 & 9.85 & 11.87 & 99.6 \\
 \midrule
-A17 (Référence) & 430 & 0.2 & - & - & - & - \\
+A17 (Référence) & 430 & 0.2 & - & - & * & 99.9 \\
 \bottomrule
 \end{tabular}
 \end{table}
+* En théorie je peux le calculer mais en pratique j'ai perdu deux jours et ça marche pas donc j'abandonne.\\
 
-La taille du génome assemblée est relativement constante entre les populations, sauf pour les populations de Durban et Banyuls qui sont respectivement plus petites et plus grandes que la moyenne.
+La taille du génome assemblée est relativement constante entre les populations, sauf pour les populations de Durban et Banyuls pour lesquelles l’assemblage est respectivement plus petit et plus grand que la moyenne.
 Dans tous les cas, tous les génomes assemblés sont plus grands que la référence \textit{A17}.
-La taille médiane (N50) des contigs est significativement plus grande que la référence \textit{A17} mais fluctue grandement entre les populations.
-\textbf{Je sais pas quoi dire sur les PLC, parce que ok on a un read qui fait la taille d'un demi chromosome mais c'est pas forcément un bon indicateur de la qualité de l'assemblage non?.}
+La taille médiane des contigs (N50) est significativement plus grande que pour la référence \textit{A17}, mais fluctue grandement entre les populations.
+La taille du plus long contig (PLC) est aussi très variable, allant jusqu'à la taille d'environ un demi chromosome pour certaines populations.
 Le LAI (\textit{LTR Assembly Index}) est un indicateur de la qualité de l'assemblage des rétrotransposons.
 On considère un LAI mauvais quand il descend en dessous de 10 et excellent quand il est au-dessus de 20.
 Ici, on retrouve des LAI variant entre 11.87 et 18.54, indiquant une qualité d'assemblage des rétrotransposons LTR généralement bonne.
-Le score \texttt{BUSCO} est très élevé pour toutes les populations, indiquant une bonne complétude de l'assemblage en termes de gènes orthologues unique.
-Il est calculé à partir de la lignée de référence \texttt{BUSCO}, plus cette dernière est proche phylogénétiquement de l'espèce étudiée, plus le score est significatif.
-Étant donné qu'il a été calculé à partir de l'ordre des \textit{Fabales}, le même ordre de \textit{M. truncatula}, ce score est excellent.
+Le score \texttt{BUSCO} est très élevé pour toutes les populations, indiquant une bonne complétude de l'assemblage en termes de gènes orthologues uniques.
+Ce score est calculé à partir de la lignée de référence \texttt{BUSCO}, et il est d’autant plus significatif que la lignée de référence choisie est proche phylogénétiquement de l’espèce étudiée.
+Ici, j’ai calculé le score BUSCO à partir de l’ordre des \textit{Fabales}, auquel appartient \textit{M. truncatula}.
+Les scores observés sont donc excellents.
 
 %Ce que l'on observe:
 %\begin{itemize}
@@ -157,21 +158,21 @@ Il est calculé à partir de la lignée de référence \texttt{BUSCO}, plus cett
 %    Étant donné qu'il a été calculé à partir de l'ordre des \textit{Fabales} qui est l’ordre de M. truncatula, ce score est excellent.
 %\end{itemize}
 
-\subsection{Satistique de \textit{scaffolding} des contigs}\label{subsec:statistique-de-scaffolding-des-contigs}
-On se rend compte que les contigs assemblés sont plus grands que la référence \textit{A17}, il est donc intéressant de regarder comment se positionnent la taille de ces contigs assemblés par rapport à la référence.
+\subsection{Statistiques de \textit{scaffolding} des contigs}\label{subsec:statistique-de-scaffolding-des-contigs}
+Les chromosomes assemblés étant systématiquement plus grands que dans la référence \textit{A17} (\autoref{fig:scaffold_comparison_plot}), il est intéressant de regarder comment se positionnent la taille de ces chromosomes assemblés par rapport à ceux de la référence.
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{images/scaffold_comparison_plot}
-    \caption{Comparaison de la taille des chromosomes de l'assemblage avec ceux génome de référence \textit{A17}.}
+    \caption{Comparaison de la taille des chromosomes de l'assemblage avec ceux du génome de référence \textit{A17}.}
     \label{fig:scaffold_comparison_plot}
 \end{figure}
 
 \begin{minipage}[c]{0.55\textwidth}
     En réalisant un test t à un échantillon sur les tailles de chromosomes (\autoref{fig:scaffold_comparison_plot}), on observe que tous les chromosomes assemblés sont très significativement ($p < 0.01$) plus grands que ceux de la référence \textit{A17} sauf pour les chromosomes 4 et 8 avec des \textit{p-values} respectivement de 0.015 et 0.090.
-    En regardant un dotplot du chromosome 5 de la population F11018 (\autoref{fig:map_f11018-m.truncatula_to_m.truncatula_chr5}), on remarque qu'une région centromérique de taille plus importante est retrouvée dans l'assemblage par rapport à la référence \textit{A17}.
-    Ceci explique en partie la taille plus importante de l'assemblage.\\
+    En regardant un dotplot du chromosome 5 de la population F11018 (\autoref{fig:map_f11018-m.truncatula_to_m.truncatula_chr5}), on remarque que la région centromérique de taille plus importante dans l'assemblage par rapport à la référence \textit{A17}.
+    Ceci permet d'expliquer la taille plus importante de l'assemblage.\\
 
-    \noindent Ces \textit{p-values} élevée du test t sur les chromosomes 4 et 8 correspondent à des écarts types aussi élevés.
+    \noindent Les \textit{p-values} élevée du test t sur les chromosomes 4 et 8 correspondent à des écarts types aussi élevés.
 \end{minipage}\hfill
 \begin{minipage}[c]{0.40\textwidth}
 \centering
@@ -181,84 +182,74 @@ On se rend compte que les contigs assemblés sont plus grands que la référence
 \end{minipage}
 \vspace{1em}
 
-En regardants les dotplots (\autoref{fig:map_f11018-chr4-8_to_mtruncatula17}, \autoref{fig:map_f20043-chr4-8_to_mtruncatula17}) des différentes populations, on remarque une région qui se retrouve ou dans le chromosome 4 ou dans le chromosome 8.
+En comparant les \textit{dotplots} pour les chromosomes 4 et 8 entre deux populations (\autoref{fig:map_f11018-chr4-8_to_mtruncatula17} et \ref{fig:map_f20043-chr4-8_to_mtruncatula17}), on remarque une région dans les assemblages qui correspond à une région du génome A17 localisée soit dans le chromosome 4 soit dans le chromosome 8.
 \vfill
 \begin{minipage}{0.48\textwidth}
     \centering
-    \includegraphics[width=\linewidth]{images/map_F11018-chr4-8_to_MtruncatulA17}
-    \caption{Dotplot du chromosome 4 et 8 de la population Narbonne de \textit{M. truncatula} par rapport à la référence \textit{A17}.}
+    \includegraphics[width=\textwidth]{images/map_F11018-chr4-8_to_MtruncatulA17_entouré}
+    \captionof{figure}{Dotplot du chromosome 4 et 8 de la population Narbonne de \textit{M. truncatula} par rapport à la référence \textit{A17}.}
     \label{fig:map_f11018-chr4-8_to_mtruncatula17}
 \end{minipage}
 \hfill
 \begin{minipage}{0.48\textwidth}
     \centering
-    \includegraphics[width=\linewidth]{images/map_F20043-chr4-8_to_MtruncatulA17}
-    \caption{Dotplot du chromosome 4 et 8 de la population L'argentella de \textit{M. truncatula} par rapport à la référence \textit{A17}.}
+    \includegraphics[width=\textwidth]{images/map_F20043-chr4-8_to_MtruncatulA17_entouré}
+    \captionof{figure}{Dotplot du chromosome 4 et 8 de la population L'argentella de \textit{M. truncatula} par rapport à la référence \textit{A17}.}
     \label{fig:map_f20043-chr4-8_to_mtruncatula17}
 \end{minipage}
 \vspace{2em}
 \newpage
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.25\linewidth]{images/transloc}
-    \caption{Translocation entre le chromosome 4 et le chromosome 8 de \textit{M. truncatula} dans les populations étudiées. À refaire au propre plus tard.}
+    \includesvg[width=0.9\textwidth]{images/transloc}
+    \captionof{figure}{Schéma explicatif de la translocation entre les chromosomes 4 et 8 dans la population de Narbonne.}
     \label{fig:transloc}
 \end{figure}
-\textbf{J'ai pas refait le shéma car le temps manque mais on en a sufisament discuter, j'ai l'image en tête je le ferai bientôt.}\\
-Lors du positionnement des contigs par \texttt{ragtag}, on observe qu'une petite partie du chromosome 4 se retrouve sur un long contig du chromosome 8 et vice versa.
-On peut supposer que cette petite partie soit une tranlocation locale entre le chromosome 4 et le chromosome 8.
-En revanche, on remarque que la taille de cette région est variable alors que le début lui reste constant.
-Il commence à 46.926 Mb pour le chromosome 4 et à 37.032 Mb pour le chromosome 8.
-En s'intéressant à la taille des contigs, on remarque que ces derniers sont très grands, environ un tiers de la taille d'un chromosome (je préciserai avec des chiffres là c'est juste pour l'idée).
-De ce fait, on peut supposer que cette région transloquée est en réalité un fragment de conséquent chromosome.
-Cette supposition est confirmées dans la publication de la version 5 de \textit{A17} \cite{Pecrix2018} qui indique les mêmes positions pour les débuts de ces régions transloquées.
-%Cette région a l'air d'être une translocation d'une partie du chromosome 4 vers le chromosome 8 et vice versa, en fonction de la population.
-%La taille de ce fragment varie de population à population, mais en revanche possède une constante.
-%Quand un fragment du chromosome 4 est transloqué vers le chromosome 8, la diagonale du chromosome 4 sur le dotplot reprend à 46.926 Mb par rapport à \textit{A17}.
-%On retrouve une autre constante à 37.032 Mb pour le chromosome 8.
-%À l'inverse, quand un fragment du chromosome 8 est transloqué vers le chromosome 4, la diagonale se brise à 46.926 Mb pour le chromosome 4 et à 37.032 Mb pour le chromosome 8 (\autoref{fig:transloc}).
-%Ces positions sont confirmées dans la publication de la version 5 de \textit{A17} \cite{Pecrix2018}, renforçant l'idée que cette translocation est bien réelle et que notre assemblage est correct.
+\textbf{Hésite pas à me donner des retours sur cette figure, je sens qu'il manque des trucs j'arrive pas ameetre le doigt dessus.}\\
 
-\noindent Cette translocation est présente sur toutes les populations et ouvre la possibilité à un nouveau génome de référence pour \textit{M. truncatula}.
-En replaçant les contigs mal positionné par \texttt{ragtag}, on peut ainsi établir un génome de référence plus proche de la vérité biologique des populations étudiées.
-Cependant, le temps vient à manquer et je ne pense pas pouvoir réaliser cette étape avant la fin de mon stage.
-Ceci ne devrait pas trop affecter les prochaines étapes qui utilisent les \textit{short reads}, en revanche, les comparaisons avec les longs reads risquent d'être plus biaisées pour les analyses utilisant les \textit{long reads}.\\
+Ainsi, lors du positionnement des contigs par \texttt{ragtag}, une petite partie du chromosome 4 se retrouve sur un long contig du chromosome 8 et vice versa (\autoref{fig:transloc}).
+On peut supposer que cette petite partie soit une tranlocation entre le chromosome 4 et le chromosome 8.
+On retrouve cette translocation dans toutes les huit populations, avec un début à la même position (46.926 Mb pour le chromosome 4 et 37.032 Mb pour le chromosome 8)
+En revanche, la taille de cette région est variable, mais généralement très grande, environ un tiers de la taille d’un chromosome (en moyenne 24.4 Mb pour le chromosome 4 et 16.3 Mb pour le chromosome 8).\\
+
+De ce fait, on peut supposer que cette région transloquée est en réalité un fragment conséquent de chromosome.
+Dans la 1ère publication du génome de référence A17 \cite{young_medicago_2011}, cette translocation était déjà décrite, et les coordonnées rapportées correspondent à celles que nous avons trouvées.
+La publication de la version 5 de \textit{A17} \cite{Pecrix2018} indique, elle aussi, les mêmes positions pour les débuts de ces régions transloquées.
+Cette translocation est présente dans les huit individus séquencés ici, provenant chacun d’une population différente.
+Une des perspectives de ce travail serait de replacer les contigs mal positionnés par ragtag afin d’établir un génome de référence plus proche de la vérité biologique des populations étudiées.
+Ceci ne devrait pas trop affecter les parties suivantes, où j’ai utilisé les short reads alignés sur les assemblages bruts, par manque de temps.
 
 \subsection{Analyses sur les contigs non placés par \texttt{ragtag}}\label{subsec:contigs-non-places-par-ragtag}
-\textbf{Au moment ou j'écris cette partie, je suis en train de refaire les analyses et je pense pas que ce sera finis d'ici à ce matin. Cette partie va beaucoup changer.}
-On souhaite maintenant déterminer à quoi correspondent les contigs non placés par \texttt{ragtag}.
-Ce qui saute aux yeux sur la \autoref{fig:scaffold_comparison_plot} c'est que les contigs n'ont placés sont en taille similaire à un chromosome de \textit{M. truncatula}.
-Il est donc intéressant de regarder, quelle est la part des contaminations dans ces contigs et où les contigs de \textit{M. truncatula} sont placés dans le génome de référence.
-Pour ce faire, j'ai choisi de faire une première aproche par \texttt{blast}.
 
-\noindent Je commence donc par générer une base de données \texttt{blast} à partir du génome de référence \textit{A17} sur laquelle je blaste les contigs non placés.
-J'ai pour ce faire divisé les contigs non placés en environ 80 fichiers différents pour accélérer le processus de \texttt{blast}.
-Je retire ensuite les duplicatas (\autoref{fig:duplicatas}) dans les résultats de \texttt{blast}.
+On souhaite maintenant déterminer à quoi correspondent les contigs non placés par \texttt{ragtag}.
+La \autoref{fig:scaffold_comparison_plot} que les contigs non placés sont en taille similaire à un chromosome de \textit{M. truncatula}.
+Il est donc intéressant de regarder quelle est la part des contaminations dans ces contigs et, s’ils viennent bien de \textit{M. truncatula}, à quelle zone du génome ils correspondent ?
+Pour ce faire, j'ai choisi de faire une première approche par \texttt{blast}.
+
+\noindent J'ai généré une base de données \texttt{blast} à partir du génome de référence \textit{A17} sur laquelle je blaste les contigs non placés.
+Afin d’accélérer le processus de \texttt{blast}, j’ai divisé les contigs non placés en 80 fichiers
+Si un contig est trouvé par \texttt{blast} dans la base de données, il est considéré comme un contig de \textit{M. truncatula} et on le place dans un fichier \texttt{FASTA} dédié.
+Si le contig a blasté à différentes positions, on conserve uniquement le résultat donnant le meilleur \textit{bit-score}.
+J’ai ensuite réparti les contigs blastés en trois catégories selon la proportion de longueur du contig aligné sur la séquence \texttt{A17} :
+\begin{itemize}
+    \item Haute qualité : > 95\%  aligné.
+    \item Moyenne qualité : entre 50\% et 95\% aligné.
+    \item Basse qualité : < 50\% aligné.
+\end{itemize}
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{images/Screenshot from 2025-07-23 14-33-21}
-    \caption{Retirer les duplicatas, a refaire bien évidement.}
-    \label{fig:duplicatas}
+    \includegraphics[width=\textwidth]{images/pop_quality_barplot}
+    \caption{Répartition des contigs non placés par \texttt{ragtag} en fonction de leur qualité.}
+    \label{fig:pop_quality_barplot}
 \end{figure}
-Ensuite, je prends les résultats de blast qui ont au moins 95\% de couverture.
-C'est-à-dire que 95\% du contig est présent sur le génome assemblé.
 
-
-\begin{minipage}[c]{0.35\textwidth}
-    \centering
-    \includegraphics[width=\textwidth]{images/proportion_chromosome blast}
-    \captionof{figure}{Proportion des contigs non placés de l'assemblage ESP099 par chromosome après \texttt{blast}.}
-    \label{fig:proportion_chromosome blast}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.60\textwidth}
-    En analysant les contigs non placés d'ESP099, je passe de 58014 résultats de \texttt{blast} à 22540 résultats de \texttt{blast} après avoir retiré les duplicatas puis à 697 résultats de \texttt{blast} après avoir retiré les résultats avec moins de 95\% de couverture.
-    Sur ces 697 résultats, 95.11\% des contigs était retrouvés sur \textit{M. truncatula}.
-    Dans ces contigs, plus de 90\% se placent sur le chromosome 4 (\autoref{fig:proportion_chromosome blast}) et quasiment exclusivement sur des régions centromériques ou de fable complexité.
-\end{minipage}
-\vspace{1em}
-
-\noindent Ces observations mènent à une conclusion claire.
-Les contigs non placés ne sont pas des séquences manquantes ou des erreurs d'assemblage, mais plutôt des régions dont la nature répétitive empêche un ancrage unique et fiable.
+Pour chaque population, approximativement la moitié des contigs non placés ne sont pas retrouvés dans la base de données (\autoref{fig:pop_quality_barplot}) et sont donc de potentielles contaminations.
+En s'intéressant aux contigs de haute qualité, on remarque que ces derniers se positionnent sur des régions centromériques ou péri-centromériques des chromosomes de \textit{M. truncatula}.
+Ainsi, les contigs non placés ne sont pas des séquences manquantes ou des erreurs d'assemblage, mais plutôt des régions dont la nature répétitive empêche un ancrage unique et fiable.
 L'incapacité de \texttt{ragtag} à les positionner n'est donc pas une défaillance, mais un comportement attendu face à des séquences ambiguës.
-Par conséquent, cette analyse valide leur exclusion de l'assemblage chromosomique final.
-Leur mise à l'écart permet ainsi de consolider la qualité et la fiabilité du \textit{scaffold} principal.
+Par conséquent, cette analyse valide leur exclusion de l'assemblage chromosomique final.\\
+
+\noindent Il n'a pas été possible d'assembler deux haplotypes sur ces individus très homozygotes, ce qui n'a pas permis d'aboutir à l'estimation de l'hétérozygotie résiduelle.
+Cependant, les assemblages dans ces 8 pops peuvent servir de base pour étudier la diversité et l'hétérozygotie observée à l'aide de reads courts.
+Ce sera l'objet des parties suivantes.
