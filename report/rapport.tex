@@ -23,6 +23,7 @@
 % Packages
 \usepackage{tikz,lipsum,lmodern}
 \usetikzlibrary{decorations.pathreplacing}
+\usepackage{adjustbox}
 \usepackage{textcomp}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -156,6 +157,24 @@
 \renewcommand{\lstlistingname}{Encadré} % This line changes the prefix
 
 \setlength{\headheight}{14pt}
+
+% Define a new counter for annexes
+\newcounter{annexe}
+
+% Define the name for the new counter
+\def\annexename{Annexe}
+
+% Redefine how \theannexe is displayed
+\renewcommand{\theannexe}{\arabic{annexe}}
+
+% Create a new command for annex subsections that automatically labels
+\newcommand{\annexe}[1]{%
+    \subsection*{#1}%
+    \refstepcounter{annexe}%
+    \addcontentsline{toc}{subsection}{\protect\numberline{\theannexe}#1}%
+    \label{annexe:#1}%
+}
+
 % Document
 \begin{document}
 
@@ -163,20 +182,31 @@
 
     \begin{titlepage}
         \begin{center}
-            \includegraphics[height=3cm]{images/logo_UM}\hspace{0.2\textwidth}
-            \includegraphics[height=3cm]{images/logo_fds_rond}\hspace{0.2\textwidth}
-            \includegraphics[height=3cm]{images/Logo_Bioinfo}
+            % --- Top Row ---
+            \adjustbox{valign=c}{\includegraphics[height=3cm]{images/logo_UM}}\hfill
+            \adjustbox{valign=c}{\includegraphics[height=3cm]{images/logo_fds_rond}}\hfill
+            \adjustbox{valign=c}{\includegraphics[height=3cm]{images/Logo_Bioinfo}}
+
+            \vspace{1cm} % Adjust space between rows
+
+            % --- Bottom Row ---
+            \adjustbox{valign=c}{\includegraphics[height=1.9cm]{images/INRAE}}\hspace{2.5cm}
+            \adjustbox{valign=c}{\includegraphics[height=2.5cm]{images/GE2POP}}
+            \vspace{1cm} % Adjust space between rows
 
             {\Huge Master Bioinformatique\\[1cm]}
 
             {\large HAU805I -- Stage}\\[0.7cm]
 
-            \vspace{3.5cm}
+            \vspace{2.5cm}
 
             % Title with bars
             \hrulefill\\[0.4cm]
-            {\fontsize{25}{22}\textbf{Estimation de l'impact du génome de référence sur la mesure l’hétérozygotie résiduelle dans une espèce autogame}}\\[0.4cm]
+            {\fontsize{25}{22}\textbf{Impact du génome de référence sur la mesure l’hétérozygotie résiduelle dans une espèce autogame}}\\[0.2cm]
             \hrulefill
+
+            \vspace{2cm}
+            Lien vers le dépôt du projet : \url{https://gitlab.etu.umontpellier.fr/rribes-m1-internship}
         \end{center}
 
         \vfill
@@ -213,33 +243,34 @@
     \tableofcontents
     \thispagestyle{firstpagestyle}
 
-    \vfill
-    \section*{Glossaire}\label{sec:glossaire}
-    \input{sections/glossaire}
-
-
     \newpage
     \setcounter{page}{1} % Start numbering from 1
+
+    \section{Glossaire}\label{sec:glossaire}
+    \input{sections/glossaire}
+    \vfill
+    \section{Remerciements}\label{sec:remerciements}
+    \input{sections/remerciements}
+
+    \newpage
 
     \input{sections/introduction}
 
     \section{Ressources}\label{sec:donnees-et-ressources}
     \input{sections/matetmet}
 
-    \vfill
     \section{Assemblage et comparaison des génomes de référence}\label{sec:assemblage-et-comparaison-des-genomes-de-reference}
     \input{sections/assemblage}
 
-    \section{Mesure de diversité dans les populations par analyse de k-mers}\label{sec:mesure-de-diversite-dans-les-populations-par-analyse-de-k-mers}
+    \section{Mesure de diversité dans les populations par analyse basé sur les k-mers}\label{sec:mesure-de-diversite-dans-les-populations-par-analyse-de-k-mers}
     \input{sections/diversite}
 
     \section{Analyse de l’impact du génome de référence choisi sur l'estimation du taux d’hétérozygotie résiduelle}\label{subsec:appel-de-variant-pour-estimer-le-taux-dheterozygotie-residuelle}
     \input{sections/appel}
 
-
     \section{Un mot sur la reproductibilité}\label{sec:pour-ceux-qui-viendront-apres}
     \input{sections/reprod}
-
+    \newpage
     \section{Conclusion et perspectives}\label{sec:conclusion}
     \input{sections/ccp}
     % ConClusion Perspective, j'ai même pas fait exprès le jeu de mots ça me fait bien marrer

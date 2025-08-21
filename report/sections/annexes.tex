@@ -1,4 +1,4 @@
-\subsection*{Purge des duplications}\label{subsec:purge_dups}
+\annexe{Purge des duplications}\label{subsec:purge_dups}
 \noindent Hifiasm\cite{HifiasmPurgeDup} défini des seuils de similarité (-s) pour les haplotigs dupliqués qui doivent être purgés.
 Il utilise ensuite différent niveau de purge.
 \begin{itemize}
@@ -60,3 +60,66 @@ HifiAms et asm4pg utilisent le même pipeline de purge des duplications, qui est
 %Cette perte de diversité génétique se traduit par une forte diminution de l'hétérozygotie.
 %Cet excès d’homozygote est traduit par la subdivision de la population en plusieurs populations qui n’échange pas ou peu de gamètes.
 %Ce phénomène est décrit comme l’effet Wahlund.
+
+\annexe{Graphes de k-mers}\label{subsec:graphes_kmers}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{images/F11023}
+    \caption{Graphique du nombre de k-mers pour chaque multiplicité sur la population de Durban}
+    \label{fig:f11023}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{images/F20043}
+    \caption{Graphique du nombre de k-mers pour chaque multiplicité sur la population de l'Argentella}
+    \label{fig:f20043}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{images/F20089}
+    \caption{Graphique du nombre de k-mers pour chaque multiplicité sur la population de Cap corse}
+    \label{fig:f20089}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{images/F66014}
+    \caption{Graphique du nombre de k-mers pour chaque multiplicité sur la population de Salse}
+    \label{fig:f66014}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{images/F66027}
+    \caption{Graphique du nombre de k-mers pour chaque multiplicité sur la population de Banyuls}
+    \label{fig:f66027}
+\end{figure}
+
+\annexe{Distribution des profondeurs par position sur l'assemblage}\label{subsec:distribution_profondeur}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/assembly-vs-long_reads_lowest_highest_mode}
+    \caption{Distribution des profondeurs par position sur l'assemblage de \textit{Medicago truncatula} pour les lectures longues}
+    \label{fig:assembly-vs-long_reads_lowest_highest_mode}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/assembly-vs-short_reads_lowest_highest_mode}
+    \caption{Distribution des profondeurs par position sur l'assemblage de \textit{Medicago truncatula} pour les lectures courtes}
+    \label{fig:assembly-vs-short_reads_lowest_highest_mode}
+\end{figure}
+
+\annexe{Liens visibles des répertoires}\label{subsec:liens_repertoires}
+\noindent Chaque répertoire peut être retrouvé sur mon \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship}{Gitlab} (\texttt{https://gitlab.etu.umontpellier.fr/rribes-m1-internship}), voici la liste avec leurs liens respectifs :
+\begin{itemize}
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/asm4pg-mtruncatula.git}{\texttt{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/asm4pg-mtruncatula.git}} : ce dépôt contient la \textit{fork} utilisée pour assembler le génome de \textit{Medicago truncatula} à partir des données de lecture longue.
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/buscoref.git}{\texttt{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/buscoref.git}} : sachant que le score \texttt{BUSCO} de \textit{A17} a été calculé sur \texttt{embryophyta\_odb9} et non sur \texttt{fabales\_odb10}, j'ai dû le recalculer.
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/ragtagsorter.git}{\texttt{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/ragtagsorter.git}} : ce dépôt contient le logiciel utilisé pour trier les contigs de \textit{Medicago truncatula} en fonction de leur appartenance aux scaffolds de \textit{A17}.
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/comparescaffolds.git}{\texttt{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/comparescaffolds.git}} : ce dépôt contient les scripts utilisés pour comparer la taille de chaque chromosome dans les scaffolds de \textit{Medicago truncatula} avec ceux de \textit{A17} (\autoref{fig:scaffold_comparison_plot}).
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/GeCKO-MTruncatula.git}{\texttt{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/GeCKO-MTruncatula.git}} : ce dépôt contient la \textit{fork} utilisée pour l'alignement et l'appel de variants \textit{Medicago truncatula} avec des données de lecture courte et longue.
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/plotmapping.git}{\texttt{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/plotmapping.git}} : ce dépôt contient les scripts utilisés pour générer les graphiques des figures \ref{fig:long_reads} et \ref{fig:short_reads}.
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/fahr.git}{\texttt{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/fahr.git}} : ce dépôt contient le \textit{pipeline} utilisé pour générer les graphiques de comparaison d'hétérozygotie résiduelle (\autoref{fig:het_residuelle} et \ref{fig:het_diff_simpl}).
+\end{itemize}
