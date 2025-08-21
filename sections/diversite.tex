@@ -1,0 +1,76 @@
+%Le pipeline \texttt{GeCKO} \cite{gecko} est un ensemble de workflows automatisé et reproductible divisé en quatre grandes étapes.
+%Ces dernières vont permettre de nettoyer les séquences \textit{short read} et les alignés sur le génome assemblé avec \texttt{hifiasm}.
+%On pourra ensuite travailler sur le taux d'hétérozygotie et la diversité génétique intra-populationnelle grâce à l'appel de variants.
+
+%\subsection{Nettoyage des données}
+%Dans chaque population, une vingtaine d'individus ont été séquencés pour obtenir des brins \textit{forward} et \textit{reverse}.
+%Cette méthode est très efficace pour obtenir des lectures de haute qualité, car ce type ce séquençage induit plus d'erreur en fin de fragment.
+%En séquençant aussi en \textit{reverse}, on peut corriger ces erreurs de séquençage.
+%On est donc en possession de fichier \textit{paired-end} démultiplexé au format \texttt{fastq.gz} pour chaque échantillon.
+%
+%\noindent Le pipeline \texttt{GeCKO} va nettoyer ces fichiers \texttt{fastq.gz} avec le workflow \texttt{DATA\_CLEANING} qui va réaliser les étapes suivantes :
+%\begin{itemize}
+%    \item Comptage du nombre de \textit{reads} dans deux fichiers fastq.gz par échantillon.
+%    \item \textit{Trimming} de deux fichiers fastq.gz par échantillon pour éliminer les séquences d'adaptateurs, les séquences de faible qualité et les séquences courtes.
+%    \item Comptage du nombre de \textit{reads} dans les deux fichiers fastq.gz par échantillon.
+%    \item Analyse de la qualité des lectures de chaque échantillon, après démultiplexage et élagage (avec FASTQC)
+%    \item Création de deux rapports \texttt{MultiQC} permettant de visualiser l'impact de l'étape d'élagage sur la qualité des séquences, et l'impact de l'ensemble du flux de travail.
+%\end{itemize}
+%En fin de cette étape, on aura donc un dossier avec tous nos \textit{reads} nettoyés et un rapport \texttt{HTML} contenant les statistiques de qualité des reads avant et après le nettoyage.\\
+%
+Les niveaux de diversité de chaque population décrits dans la \autoref{tab:table1} ont été obtenus en utilisant différents marqueurs moléculaires tels que les microsatellites \cite{julli2019}.
+Dans cette partie, je propose d’utiliser une analyse de la fréquence des k-mers dans les lectures courtes pour étudier la diversité intra-populationnelle.
+L'analyse des graphiques de k-mers permet de prendre en considération à la fois les variations ponctuelles (mutations) et structurelles (insertions/délétions) de petite taille.
+
+\noindent Les k-mers de chaque échantillon sont comptés à l'aide de l'outil \texttt{jellyfish}.
+Ensuite, \texttt{kat comp} est utilisé pour compter les k-mers qui apparaissent dans les \textit{reads} et dans le génome assemblé.
+Enfin, j'ai réalisé des graphiques de k-mers pour visualiser la diversité génétique intra-populationnelle.
+Pour chaque population, la vingtaine d'individus séquencé en lecture courte sont mélangés pour obtenir un seul graphique de k-mers par population.
+
+%\subsection{Création et analyse des graphiques de k-mers}\label{subsec:graphique-de-k-mers}
+
+\begin{figure}[H]
+    \centering
+    \subfloat[Salagou\label{fig:f34065}]{
+        \includegraphics[width=0.3\textwidth]{images/F34065}
+    }
+    \hspace{0.25cm}
+    \subfloat[VdR\label{fig:esp099}]{
+        \includegraphics[width=0.3\textwidth]{images/ESP099}
+    }
+    \hspace{0.25cm}
+    \subfloat[Narbonne\label{fig:f11018}]{
+        \includegraphics[width=0.3\textwidth]{images/F11018}
+    }
+    \caption{Graphiques du nombre de k-mers pour chaque multiplicité sur différentes populations}
+    \label{fig:graphique-kmers}
+\end{figure}
+
+
+Dans la \autoref{fig:graphique-kmers}, la courbe bleue représente les k-mers présents dans le pool de lectures courtes mais pas dans le génome assemblé pour la population correspondante, la courbe orange représente les k-mers présents dans les lectures courtes et seulement une fois dans le génome assemblé.
+Enfin, la courbe verte représente les k-mers présents dans les lectures courtes et deux fois dans le génome assemblé.
+Généralement, les k-mers très rares (observés entre 0 et 3 fois) sont considérés comme étant dus à des erreurs de séquençage.
+
+\noindent Pour la population de Salagou (\autoref{fig:f34065}), on observe un seul pic de k-mers présents dans les lectures courtes et dans l'assemblage (courbe orange), ce qui indique une population très homogène.
+Ceci est en accord avec les résultats de Jullien et al. (2019) \cite{julli2019} qui ont montré que la diversité génétique est très faible dans cette population, avec un génotype très largement majoritaire.
+On retrouve la courbe bleue très proche de l’axe des ordonnées, ce qui indique une faible quantité k-mers absents de l’assemblage.
+Ces kmers sont très probablement des erreurs aléatoires de séquençage.
+
+\noindent Dans la population de VdR (\autoref{fig:esp099}), on observe toujours un seul pic de k-mers présents dans les lectures courtes et dans l'assemblage, ce qui indique une population homogène.
+On remarque des queues de distribution plus longues que dans la \autoref{fig:f34065}, aussi bien à gauche pour la courbe orange qu’à droite pour la courbe bleue.
+Cela indique qu’il existe des k-mers présents en plusieurs copies dans les lectures courtes mais absents de l’assemblage (bleu).
+Ceci est vraisemblablement du à polymorphisme plus important au sein de la population car il est peu probable que la même erreur de séquençage soit produite plusieurs fois.
+Il est également possible que l’hétérozygotie résiduelle contribue à cette distribution de la courbe bleue.
+On a donc une population plus diversifiée, ce qui est en accord avec les données de la littérature \cite{julli2019}.
+
+\noindent Enfin pour la population de Narbonne (\autoref{fig:f11018}), on observe de nombreux k-mers présents dans les lectures courtes mais pas dans l’assemblage (pic dans la courbe bleue) ainsi qu’une distribution bimodale de la courbe orange (k-mers présents dans les lectures courtes et dans l’assemblage), comme s’il y avait des sous-populations.
+Ceci est cohérent avec la littérature qui montre que cette population est très diverse et fortement structurée \cite{Siol2007, julli2019}.\\
+
+\vspace{-2em}
+Je ne montre ici que trois exemples, mais tous les graphiques de k-mers sont en accord avec les données préliminaires sur la diversité génétique intra-populationnelle admise précédemment \cite{Siol2007} (\autoref{subsec:graphes_kmers}).
+Plus spécifiquement :
+\begin{itemize}
+    \item Pour les populations homogènes (similaires à Salagou), les graphiques présentaient un pic unique, étroit et de haute multiplicité pour la courbe orange, accompagné d'une courbe bleue quasiment inexistante.
+    \item Pour les populations identifiées comme très diversifiées (similaires à Narbonne), les profils de k-mers montraient de manière récurrente une distribution bimodale ou très étalée pour les k-mers partagés avec l'assemblage (courbe orange) et un pic distinct pour les k-mers absents de l'assemblage (courbe bleue).
+    \item Les populations à diversité intermédiaire (comme VdR) affichaient des profils intermédiaires, validant leur positionnement sur l’échelle de la diversité génétique.
+\end{itemize}

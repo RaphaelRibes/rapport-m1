@@ -1,0 +1,32 @@
+%\textbf{Je développe ça cette aprem}
+%Avec les données étudiées lors de ce stage, la réalisation d'un pangénome Méditérranéen de \textit{Medicago truncatula} est plus qu'envisageable.
+%Ce dernier permettrait de mieux appréhender la diversité génétique au sein de cette espèce, en tenant compte des variations génétiques tel que la translocation étudiée précédemment.
+%Une compréhension approfondie des implications du choix du génome de référence est essentielle pour garantir la robustesse et l'interprétation correcte des analyses génomiques.
+%Faire un blastn avec les contigs non scaffoldé qu'on retrouve pas sur \textit{Medicago truncatula}.
+
+Durant ce stage, j'ai réalisé de nombreux travaux tant sur le plan biologique que sur le plan méthodologique en bioinformatique.
+Travaux que j'ai pu partager lors d'une présentation en interne avec les \textit{agapiades} ainsi qu'en externe avec la \textit{MBI}.\\
+
+Lors de ce stage j'ai assemblé huit génomes de \textit{Medicago truncatula} à partir de données de séquençage de lecture longue, et verifier leur qualité.
+Ces assemblages ont aussi confirmer la translocation chromosomique observée dans la littérature.
+J'ai ensuite aligné et réalisé un appel de variants sur ces génomes à l'aide de lectures courtes, pour comparer l'impact du choix du génome de référence.
+Pour la majorité des populations étudiées, le choix de la référence a modifié de manière statistiquement significative les taux d'hétérozygotie résiduelle observés.
+Il n'a pas été possible, en revanche, de déterminer si l'utilisation d'une référence éloignée biaise systématiquement vers le haut ou le bas les estimations.
+Toutes fois les résultats généraux d'hétérozygotie observée dans les huit populations restent dans les alentours de ce qui est attendus avec la forte autogamie de \textit{M. truncatula}\\
+
+Face au défi posé par le génome très homozygote de \textit{M. truncatula}, j'ai réussi à adapter le pipeline \texttt{Asm4pg} pour traiter des individus ne produisant qu'un seul haplotype.
+Le défi le plus remarquable a été la réduction drastique du temps de calcul pour l'appel de variants.
+Une analyse qui aurait initialement nécessité plus de 700 heures de calcul a été rendue possible en un temps raisonnable grâce à une migration vers des outils accélérés par GPU.
+L'implémentation des outils de la suite \texttt{Clara Parabricks} en particulier \texttt{DeepVariant} a permis de réduire grandement le temps de calcul global, passant de 8 heures à seulement 8 minutes par échantillon.
+Cette optimisation a permis la prise en charge plus de populations qu'espéré.
+Tout ce travail peut être retrouvé publiquement et permet l'accès à un pipeline modernisé et extrêmement performant.
+L'accent mis sur la reproductibilité, à travers l'utilisation systématique de \texttt{Snakemake}, \texttt{pixi} et la mise à disposition de l'ensemble du code sur des dépôts Git, garantit la pérennité et la transparence de ce travail.\\
+
+La qualité et la diversité des huit génomes assemblés constituent une base idéale pour un projet d'envergure : la construction d'un pangénome de \textit{Medicago truncatula} pour le bassin méditerranéen.
+Un tel outil permettrait de capturer l'intégralité de la diversité génétique de l'espèce, incluant les variations de structure qui sont invisibles avec une référence unique.
+À plus court terme, une perspective directe serait d'utiliser les informations de translocation pour corriger le positionnement des contigs et ainsi produire un génome de référence "consensus" pour ces populations, plus fidèle à leur biologie que la référence A17.
+Enfin, armés de ces nouvelles ressources et d'estimations plus fiables de l'hétérozygotie, il sera possible de revisiter les questions écologiques et évolutives fondamentales concernant l'impact de l'allogamie résiduelle sur la capacité d'adaptation des espèces autogames.\\
+
+Grâce à une approche rigoureuse et innovante, ce travail a non seulement répondu à la problématique initiale, mais a également ouvert des perspectives de recherche prometteuses.
+De plus, les outils que j'ai pu développer, en particulier la \textit{fork} de \texttt{GeCKO}, sera utilisée pour rajouter de façon pérenne les implémentations et optimisations que j'ai pu réaliser durant ce stage.
+Je ressors de ce stage avec une expérience extrêmement enrichissante et de nouvelles compétences en bioinformatique, ainsi qu'une meilleure compréhension des enjeux de la diversité génétique et de l'assemblage de génomes.

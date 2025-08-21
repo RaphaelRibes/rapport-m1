@@ -1,0 +1,129 @@
+En m’appuyant sur les assemblages réalisés en 1\textsuperscript{ère} partie, dont j’ai validé la qualité, ainsi que sur les connaissances sur la diversité intra-populationnelle acquises à l’aide des k-mers, je peux à présent déterminer l’hétérozygotie résiduelle observée.
+Cette dernière se mesure simplement à partir des génotypes individuels, en divisant le nombre de locus hétérozygotes par le nombre de locus totaux.
+Elle a été calculé avec les lectures courtes et longues, permettant d’obtenir une estimation de l’hétérozygotie résiduelle observée pour chaque individu.
+
+\noindent L'étape de l'appel de variants est cruciale pour obtenir ces informations sur l'hétérozygotie des sites.
+Cette étape nécessite en premier lieu l'alignement des lectures sur un génome de référence.
+C'est sur le choix de ce génome de référence sur lequel nous allons nous concentrer.
+En faisant un alignement et appel sur le génome assemblé de la population d'origine de l'individu puis sur le génome \textit{A17}, on peut ensuite comparer individu par individu et population par population les taux d'hétérozygotie résiduelle observés.
+
+\subsection{Alignement des lectures courtes}\label{subsec:alignement-des-lectures}
+L’alignement des lectures sur un génome de référence va générer des fichiers au format \texttt{.bam} à partir de fichiers \texttt{fastq.gz} contenant les lectures courtes nettoyées et démultiplexées.
+\begin{itemize}
+    \item Un index du génome de référence fourni est créé s'il n'existe pas encore.
+    \item Les lectures sont alignés sur la référence, les fichiers \texttt{bam}s résultants sont triés avec la possible suppression de doublons de PCR par exemple.
+    Les lectures sont ensuite filtrées et les fichiers \texttt{bam}s finaux sont indexés.
+    \item Un rapport \texttt{MultiQC} est créé, montrant les nombres de lectures et la qualité après l'étape de l'alignement.
+\end{itemize}
+On peut choisir entre différents algorithmes d'alignement comme \texttt{bwa-mem2\_mem}, \texttt{bwa\_mem}, \texttt{bowtie2} et \texttt{minimap2}, c'est ce dernier qui a été utilisé.
+
+\noindent Après avoir réalisé cette étape d'alignement sur \textit{A17}, on peut visualiser la distribution des profondeurs par position pour les lectures longues (\autoref{fig:long_reads}) et les lectures courtes (\autoref{fig:short_reads}).
+Pour ce faire, je réalise une première étape de prétraitement avec \texttt{samtools depth -a} pour obtenir la profondeur de chaque position du génome.
+L'option \texttt{-a} permet de conserver les positions avec une profondeur nulle, ce qui est important pour la visualisation.
+Ensuite, je compte le nombre de sites pour chaque profondeur et je réalise un graphique avec \texttt{pyplot} de \texttt{matplotlib}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/A17-vs-long_reads_lowest_highest_mode}
+    \vspace{-1em}
+    \caption{Distribution des profondeurs par position pour les lectures longues sur \textit{A17}.}
+    \label{fig:long_reads}
+\end{figure}
+\vfill
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/A17-vs-short_reads_lowest_highest_mode}
+    \vspace{-1em}
+    \caption{Distribution des profondeurs par position pour les lectures courtes sur \textit{A17}.}
+    \label{fig:short_reads}
+\end{figure}
+\newpage
+
+Ici, je ne représente que les profondeurs après alignement sur le génome de référence A17 car les profondeurs sont très similaires entre les génomes assemblés et A17 (\autoref{subsec:distribution_profondeur}).
+En comparant les profondeurs de séquençage mesurées après mapping pour les lectures longues (\autoref{fig:long_reads}) et les lectures courtes (\autoref{fig:short_reads}), on remarque une profondeur globalement plus faible pour ces derniers.
+Toutefois, une profondeur par individu de 10X semble suffisante pour l’appel de variants, même si une plus grande profondeur aurait été plus favorable pour détecter avec confiance les rares sites hétérozygotes.
+
+\vspace{1em}
+\subsection{Appel de variants}\label{subsec:appel-de-variants}
+\vspace{1em}
+
+Une fois les lectures alignées, l'étape suivante est l'appel de variants.
+Cette procédure génère un fichier \texttt{vcf} à partir des fichiers \texttt{bam} alignés.
+\texttt{GeCKO} \cite{ardisson_gecko_2024} utilise \texttt{HaplotypeCaller} de \texttt{GATK} pour l'appel de variants et est divisé en plusieurs étapes :
+
+\begin{itemize}
+    \item Un index du génome de référence est créé s'il n'existe pas encore.
+    \item Un dictionnaire du génome de référence est créé s'il n'existe pas encore.
+    \item La liste des chromosomes ou des contigs de la référence est créée pour l'étape GenomicsDBImport
+    \item L'appel de variants par individu est effectué avec la fonction GATK HaplotypeCaller.
+    \item Une base de données provenant de l'appel de variants par échantillon est générée avec la fonction GATK GenomicsDBImport, et une liste des chromosomes ou des contigs du génome de référence est créée.
+    \item L'appel de variants pour tous les échantillons est effectué avec la fonction GATK GenotypeGVCFs, créant un seul fichier vcf.
+    \item À partir des statistiques de variants calculées par GATK, des histogrammes sont créés pour estimer la qualité de l'appel de variants avant filtration, ainsi qu'un boxplot de la profondeur observée à chaque position et un graphique montrant les variants détectés positionnés le long des contigs du génome de référence.
+\end{itemize}
+
+Cette étape pose un problème majeur : \texttt{GATK HaplotypeCaller} n'est pas adapté pour les données de séquençage \textit{PacBio} HiFi.
+Pour résoudre ce problème, j'ai décidé d'utiliser \texttt{DeepVariant} qui permet d'appeler les variants à partir de données de séquençage \texttt{PacBio}\textrademark HiFi en plus des données de séquençage de lectures courte.
+En revanche, un autre problème qui existait déja avec \texttt{GATK HaplotypeCaller} est que l'appel de variants est très long.
+Une étape de l'appel de variants prend environ 8 heures, et il y en à 20 à faire par population sachant que je ne peux paralléliser que 4 à la fois.
+Sachant qu'il y a un total de 8 populations et que je dois le faire sur le génome assemblé et celui de référence, j'ai un total d'approximativement 640 heures de calcul en continu rien que pour cette étape.
+En cumulant le temps pour le mapping, le nettoyage et l'appel de variants, on arrive à un total d'environ 736 heures de calcul en continu uniquement pour l'appel de variants avec les lectures courte soit presque 5 semaines.
+J'ai donc trouvé une solution pour réduire ce temps de calcul.
+
+Le cluster \texttt{Meso@LR} possède une partition avec deux GPUs NVIDIA\textrademark A100 80Go, j'ai décidé de les mettre à profit pour l'appel de variants.
+Pour ce faire, j'ai utilisé la suite d'outils \texttt{Clara Parabricks} (v4.5.1) qui comprend une implémentation de \texttt{DeepVariant} optimisée pour les GPUs.
+J'ai pu ainsi réduire par 60 le temps d'appel de variants, passant de 8 heures à environ 8 minutes par échantillon.
+En revanche, je ne peux paralléliser que 2 échantillons à la fois, ce qui donne une réduction plus aux alentours de 30 fois le temps d'appel de variants avec le matériel actuel.
+
+\newpage
+\noindent Changer de \texttt{GATK HaplotypeCaller} à \texttt{DeepVariant} nécessite de rajouter des étapes supplémentaires au \textit{pipeline}.
+En effet, il faut indexer les fichier \texttt{gvcf} avec \texttt{indexgvcf} présent lui aussi dans \texttt{Clara Parabricks}.
+La fusion des fichiers \texttt{gvcf} se faisait avec \texttt{GenomicsDBImport} de \texttt{GATK}, il faut le remplacer par \texttt{GLNexus} ce qui permet aussi de passer de 9h à 1h30 de calcul pour cette étape.\\
+
+Ces modifications ont permis de passer l'appel de variants de l'étape la plus longue du \textit{pipeline} à l'étape la plus rapide.
+
+\vspace{1em}
+\subsection{Filtrage des variants}\label{subsec:filtrage-des-variants}
+J'ai développé un \textit{workflow} sous \texttt{Snakemake} pour Filtrer les variants appelés et Analyser l'Hétérozygotie Résiduelle (FAHR).
+L'étape de filtrage se fait avec \texttt{bcftools} et je ne garde que les locus avec une qualité d'alignement d'au moins 30 et une profondeur de base entre 5 et 30.
+Suivant cette étape, on obtient un fichier \texttt{vcf} filtré pour chaque individu qui sera analysé par un script \texttt{Rust} qui va compter le nombre de sites homozygotes, hétérozygotes et manquants pour chaque population.
+Un fichier \texttt{tsv} est généré pour chaque population, contenant le nombre de locus homozygotes.
+Ce dernier est ensuite utilisé dans un script \texttt{Python} pour calculer le taux d'hétérozygotie résiduelle pour chaque individu pour chaque population et réaliser les graphiques de cette section.
+
+\vspace{1em}
+\subsection{Impact sur l'estimation du taux d'hétérozygotie résiduelle}\label{subsec:impact-du-genome-de-reference-sur-le-taux-dheterozygotie-residuelle}
+À partir des deux fichiers \texttt{vcf} filtrés obtenus pour chaque population avec alignement sur les références assemblées ou sur A17, on peut calculer le taux d’hétérozygotie résiduelle pour chaque individu (nombre de locus hétérozygotes / nombre de locus total).
+Par manque de temps, les résultats sur lectures longues ne sont pas présentés ici.
+La \autoref{fig:het_residuelle} représente la distribution de l’hétérozygotie résiduelle pour chaque population et chaque référence.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/het_residuelle}
+    \caption{Taux d'hétérozygotie résiduelle obtenus pour chaque population à partir de l'allignement et de l'appel de variant entre les génomes de référence assemblé et celui de référence \textit{A17}.}
+    \label{fig:het_residuelle}
+\end{figure}
+
+\newpage
+\vspace{-1.5em}
+Pour calculer la différence des taux d'hétérozygotie résiduelle entre les deux génomes de référence, j'utilise une formule analogue à un calcul de biais :
+\[
+    D_i = \frac{Hasm_{i} - HA17_{i}}{HA17_{i}}
+\]
+Avec $Hasm_{i}$ le taux d'hétérozygotie résiduelle pour l'individu $i$ obtenu en alignant sur le génome assemblé et $HA17_{i}$ en alignant du génome de référence \textit{A17}.
+\vspace{-1em}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/het_diff_simpl}
+    \vspace{-1.5em}
+    \caption{Comparaison de la différence du taux d'hétérozygotie entre les génomes de référence assemblé et celui de référence en fonction des populations.}
+    \label{fig:het_diff_simpl}
+\end{figure}
+
+À partir des données présentées dans la \autoref{fig:het_diff_simpl}, j'ai testé pour chaque population si la différence d'hétérozygotie est significative.
+Étant donné que les données ne semblent pas suivre une loi normale, je réalise un test non-paramétrique des rangs signés de Wilcoxon avec pour hypothèse $H_0$ que la médiane de la distribution des différences est égale à zéro.
+Les résultats montrent que le test est significatif pour la plupart des populations à l'exception de Banyuls et Salse, où il n'y a pas d'effet du génome de référence sur l'hétérozygotie observée.
+%En résulte que seules Banyuls et Salse ont des \textit{p-values} non significatives (respectivement 0.07 et 0.71).
+On peut donc en conclure que le génome de référence a un impact significatif sur l'estimation de l'hétérozygotie résiduelle sur quatre des six populations testées.
+
+\noindent Maintenant, on va s'intéresser aux populations qui ont une médiane significativement différente de 0, et déterminer si les distributions des différences d'hétérozygotie sont globalement les mêmes ou si au moins une population se distingue des autres.
+Pour ce faire, j'ai réalisé un test de Kruskal-Wallis qui nous donne une \textit{p-value} $> 0.01$, indiquant que les distributions des différences d'hétérozygotie ne sont pas toutes identiques.
+On ne peut donc pas affirmer si l'utilisation d'un génome éloigné comme \textit{A17} a pour effet de surestimer ou sous-estimer l'hétérozygotie observée.
+%le génome assemblé à un impact positif ou négatif sur l'estimation de l'hétérozygotie résiduelle.

@@ -1,0 +1,83 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage[margin=1.5cm, top=2cm]{geometry}
+
+\usepackage[style=numeric, sorting=none, backend=biber, url=true]{biblatex}
+\usepackage{hyperref}
+\usepackage{hyperref}
+\addbibresource{sources.bib}
+
+
+\begin{document}
+
+    La taille efficace (Ne) d'une population est une mesure du nombre d'individus participant génétiquement à cette population, estimée par la méthode du déséquilibre de liaison.
+    Elle permet d'évaluer si suffisamment d'adultes reproducteurs assurent la viabilité de la population, étant cruciale pour les petites populations.
+
+    \section{Taux d’hétérozygotie}
+
+    Le taux d’hétérozygotie pour chaque locus correspond à la fréquence des génotypes hétérozygotes observés dans un échantillon.
+
+    \begin{gather*}
+        H = \frac{n_{\text{hétérozygote}}}{N}\\
+        \hat{H} = \sum \frac{\hat{H}_i}{n_{\text{locus}}}\\
+    \end{gather*}
+
+    La diversité allélique connue sous le nom de diversité de Nei ou hétérozygotie attendue ($H_e$)\cite{GenPopBooklet}.
+    Elle exprime la probabilité que deux allèles choisis au hasard dans une population sont différents.
+    \[H_e = 1 - \sum^k_{i=1} p_i^2\]
+    Où \(p_i\) la fréquence d'un allèle \(i\) à ce locus et k le nombre d'allèles dans ce locus.
+
+    \noindent Cette mesure d'hétérozygotie permet de ce concentrer sur les fréquences alléliques d'un locus.
+
+    \noindent Pour l'ensemble des locus : moyenne de \(\hat{H}\) à chaque locus.
+    Meilleur critère pour la variabilité génétique.
+
+    \noindent Si la population est à l’équilibre de Hardy-Weinberg, le taux d’hétérozygotie = fréquence des hétérozygotes.
+
+    \noindent Ce taux d'hétérozygotie évolue tel que :
+    \[
+        \hat{H}_{t+1} = \hat{H}_t\left(1 - \frac{1}{2N_e}\right) \text{ généralisée } \hat{H}_t = \left(1 - \frac{1}{2N_e}\right)^t \hat{H}_0
+    \]
+
+    \subsection*{N50\cite{N50Wiki}}
+N50 statistic defines assembly quality in terms of \href{https://en.wiktionary.org/wiki/contiguity}{contiguity}. Given a set of contigs, the \textit{N50}
+ is defined as the sequence length of the shortest contig at 50\% of the
+total assembly length. It can be thought of as the point of half of the
+mass of the distribution; the number of \href{https://en.wikipedia.org/wiki/Nucleotide}{bases} from all contigs longer than the \textit{N50} will be close to the number of bases from all contigs shorter than the \textit{N50}.
+ For example, consider 9 contigs with the lengths 2,3,4,5,6,7,8,9, and
+10; their sum is 54, half of the sum is 27, and the size of the genome
+also happens to be 54. Then, 50\% of this assembly would be 10 + 9 + 8 =
+27 (half the length of the sequence). Thus the N50=8, which is the size
+of the contig which, along with the larger contigs, contain half of
+sequence of a particular genome. Note: When comparing N50 values from
+different assemblies, the assembly sizes must be the same size in order
+for N50 to be meaningful.
+
+
+N50 can be described as a weighted median statistic such that 50\% of the entire assembly is contained in contigs or scaffolds equal to or larger than this value.
+
+
+\section{Jour 4}\label{sec:jour-4}
+    On avait des questions par rapport à \texttt{purge dups} qui retire les duplications.
+    Il peut favoriser des contigs chimériques et créer des haplotypes de taille très différente.
+    Il s'avère que pour des génomes très homozygotes, il ne faut pas l'utiliser, car il crée énormément d'erreurs d'assemblage.
+
+    \newpage
+    \addcontentsline{toc}{section}{References}
+    \printbibliography
+
+    \section{Contamination}
+    Check bloptools pour mapper les kmers.
+
+    Qu'est ce qu'il faut faire
+    \begin{itemize}
+        \item Les plots pour les histogrames de chaque pop
+        \item Hifiasm sur bigmem alamano
+        \item Slides de présentation
+        \item Faire un tableau récapitulatif sur les métriques des 8 runs pour pouvoir comparer entre les individus
+        \item Faire tourner \texttt{hifiasm} \& \texttt{ragtag} pour qu'on puisse explorer la possibilité qu'il y ait des contaminations.
+        \item Mettre les résultats de \texttt{jellyfish} \& \texttt{genomescope} dans \texttt{/projects/GE2POP/2024\_AGRODIV/02\_results/02\_results\_on\_REVIO\_8Genotypes/01\_quality}
+        \item Regarder les kmer des petits read \texttt{jellyfish} \& \texttt{kmc} pour chaque individu + la pop entière des FASTQ
+    \end{itemize}
+\end{document}

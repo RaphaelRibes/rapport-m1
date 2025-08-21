@@ -1,0 +1,36 @@
+\subsection{Données}\label{subsec:donnees}
+Huit populations de \textit{Medicago truncatula} ont été échantillonnées dans le pourtour méditerranéen avec un prélèvement en Espagne et sept en France dont deux en Corse.
+J'abrègerai Villanueva del Rosario en VdR par soucis de facilité de lecture.
+Dans chaque population, un individu a été prélevé pour être séquencé par lectures longues avec la technologie \texttt{PacBio}\texttrademark\space et 20 autres en lectures courtes avec la technologie \texttt{AVITI}\texttrademark.
+La \autoref{tab:table1} présente les huit populations ainsi que quelques caractéristiques connues au début de l’étude \cite{jullien_structure_2019}.
+\begin{table}[H]
+\caption{Résumé des caractéristiques des différentes populations}\label{tab:table1}
+
+\centering
+\begin{tabular}{|p{0.13\textwidth}|p{0.15\textwidth}|p{0.1\textwidth}|p{0.25\textwidth}|}
+\hline
+\textbf{Population} & \textbf{Taille} & \textbf{Diversité} & \textbf{Taux d'autofécondation} \\
+\hline
+Narbonne & Grande & Forte & Intermédiaire \\
+\hline
+Cap corse & Grande & Forte & Fort \\
+\hline
+VdR & Non précisée & Moyenne & Faible \\
+\hline
+Salagou & Petite & Faible & Plutôt fort  \\
+\hline
+L'argentella & Petite & Faible & Fort \\
+\hline
+Salse & Non précisée & Variable & Faible \\
+\hline
+Durban & Continue & Faible & Non précisé \\
+\hline
+Banyuls & Patchs & Forte & Non précisé \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Cluster de calcul}\label{subsec:cluster}
+J'ai utilisé le cluster de calcul \texttt{Meso@LR} et celui de l'\textit{ISDM} pour effectuer les analyses.
+Ces derniers comprennent des partitions avec des CPUs ainsi que des GPUs NVIDIA\textrademark qui ont permis d'accélérer certaines étapes de l'analyse.
+Cet accès aux GPUs m'a permis d'apporter des optimisations significatives dans la vitesse du traitement des données, notamment pour les étapes d'appel de variant.

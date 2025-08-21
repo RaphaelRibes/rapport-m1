@@ -1,0 +1,86 @@
+\section{Introduction}\label{sec:introduction}
+
+Des haricots aux pois chiches, les \textit{Fabaceae}, aussi connues en tant que légumineuses, sont des plantes à fleurs qui jouent un rôle crucial dans l'agriculture et l'écologie.
+Ces dernières sont capables de fixer l'azote atmosphérique grâce à une symbiose avec des bactéries du genre \textit{Rhizobium}, ce qui leur permet de croître dans des sols pauvres en nutriments et d'être utilisées en tant qu'engrais vert.
+\textit{Medicago truncatula} est une espèce annuelle de la famille des \textit{Fabaceae} qui est utilisée en tant qu’espèce modèle pour la génomique des légumineuses du fait de son génome diploïde relativement compact d'environ 430 Mb \cite{COOK1999301}.
+Originaire du bassin méditerranéen, elle s'est également répandue dans d'autres régions, notamment l'Australie où le génotype \textit{A17} a été choisi pour servir de génome de référence pour cette espèce \cite{young_medicago_2011}.
+
+\noindent Les individus de cette espèce s'autofécondent par cléistogamie \cite{oakley_maintenance_2007}, c'est-à-dire avant même que les fleurs ne s'ouvrent.
+Ce mode de reproduction très particulier empêche l'allogamie, la plante est donc fortement autogame.
+En revanche, si la fleur s'ouvre avant la fécondation et qu'un pollinisateur vient à la visiter, la plante peut se reproduire par allogamie.
+Ces événements d'allogamie sont en revanche très rares, de l'ordre de 1 à 5\% des fécondations \cite{jullien_how_2021}.\\
+
+%Les fruits de \textit{M. truncatula} s'accrochent à la fourrure des animaux, ce qui permet à cette plante de se disperser sur une certaine distance.
+%En revanche, la distance entre la Méditerranée et l'Australie est de plus de 16 000 km, avec plus de 10 000 km d'océan.
+%Il est donc évident que de nombreuses générations séparent les lignées méditerranéennes de la référence australienne.
+%On peut ainsi s'attendre à une forte distance génétique entre les populations étudiées et la référence due à ces grandes distances géographiques.
+
+\noindent L’impact de cette allofécondation résiduelle est mal connu.
+On ignore en particulier quel niveau d’hétérozygotie est maintenu au sein des individus de cette espèce majoritairement autogame.
+On parlera d’hétérozygotie résiduelle.
+\vspace{1em}
+
+\hspace{-1em}
+\begin{minipage}[c]{0.5\textwidth}
+    \begin{figure}[H]
+        \centering
+        \resizebox{\textwidth}{!}{\input{images/autof.tikz}}
+        \caption{Schéma de l'évolution des fréquences génotypiques au cours des générations chez une espèce autogame.}
+        \label{fig:autof}
+    \end{figure}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.45\textwidth}
+    Pour expliquer l'hétérozygotie résiduelle, imaginons un individu hétérozygote à un locus donné, avec deux allèles A et a (\autoref{fig:autof}).
+    L'autofécondation de cet individu produit une descendance composée de 50\% d'homozygotes et de  50\% d'hétérozygotes.
+    De même dans les générations suivantes.
+    L'autofécondation a pour effet direct de diminuer par deux la proportion d'hétérozygotes dans la population à chaque génération.
+    \textit{Medicago truncatula} se reproduisant principalement par autogamie, on s’attend à observer une hétérozygotie très faible.
+    Cependant, chaque événement d’allogamie, même rare, produit de nouveaux individus hétérozygotes.
+    La rareté de ces évènements est ce qui confère à cette hétérozygotie un caractère résiduel.
+\end{minipage}
+\vspace{1em}
+
+Cette forte autogamie est généralement associée à une faible diversité génétique au sein des populations.
+Lors d'une autofécondation, le même individu contribue à la fonction mâle et femelle, et ainsi à l'échelle de la population, la taille efficace est diminuée par 2.
+À cause de cette réduction de taille efficace, les espèces autogames ont en général une diversité appauvrie \cite{glemin_impact_2006}.
+Sachant qu'une espèce puise dans sa diversité génétique pour s'adapter, on peut se demander quel impact l'autogamie a sur la capacité d'adaptation.
+Il est donc utile de quantifier la diversité des populations autogames.
+
+\noindent L’équipe dans laquelle j’ai fait mon stage cherche à quantifier l'hétérozygotie résiduelle dans plusieurs populations naturelles de \textit{M. truncatula}.
+Ces populations ont été choisies car elles ont des niveaux de diversité génétique différents \cite{julli2019}.\\
+
+L'étude de la diversité génétique au sein des populations permet de faire des inférences sur l'histoire démographique ainsi que sur l'adaptation des populations à leur environnement \cite{Jenike2025, Roberts2025}.
+L'évaluation de cette diversité reposait sur des marqueurs micro-satellite spécifiques, mais l'avènement des technologies de séquençage à haut débit a ouvert la voie à des approches plus exhaustives.
+
+Les méthodes de séquençage dites de nouvelle génération (NGS) permettent d'obtenir des quantités massives de données génomiques et ceci à bas coût.
+On peut citer par exemple le séquençage \textit{long read} de haute fidélité, qui permet de séquencer des fragments d'ADN de plusieurs milliers de bases, offrant ainsi une couverture plus complète et précise du génome.
+Par exemple, la technologie \textit{PacBio}\textrademark HiFi \cite{pacbio_hifi} permet d'obtenir des lectures avec un taux d'erreur inférieur à 0.1\%.
+Cette précision est nécessaire pour étudier l’hétérozygotie résiduelle, en particulier dans les étapes d'assemblage, car les erreurs de séquençage peuvent être confondues avec des mutations, et conduire à une sur-estimation de l’hétérozygotie observée.
+
+Un autre point intéressant des longues lectures est d'obtenir des séquences qui faciliteront l'assemblage.
+En effet, les contigs construit seront beaucoup plus longs et contigus que ceux obtenus avec des technologies de séquençage à courtes lectures \cite{chong2025detailed, nanoporetech}.
+Il est ainsi possible d’assembler les régions complexes du génome, telles que les régions répétées ou de faible complexité.
+Ceci permet d'accéder à une vue plus précise de la structure génomique, facilitant une meilleure compréhension des réarrangements chromosomiques, des variations de nombre de copies et de l'architecture générale des génomes \cite{chong2025detailed, frontiers_longread}.
+
+L'avènement des technologies de NGS, et en particulier les lectures courtes, a révolutionné la capacité à détecter la variabilité génétique à l'échelle du génome au sein d’une population \cite{Nielsen2011, Li2014}.
+Les \textit{pipelines} impliquent généralement l'alignement des lectures individuelles sur un génome de référence, suivi de l'application de logiciel d'appel de variants à l’échelle de la population.
+La précision de cet appel de variants est primordiale pour obtenir des estimations fiables de la diversité génétique intrapopulationnelle et pour inférer les dynamiques évolutives sous-jacentes.
+
+Le génome de référence est un élément primordial, servant de cadre pour l'alignement des lectures, l'appel de variants et l'exploration de la diversité génétique.
+En effet, le choix de ce génome de référence peut avoir un impact significatif sur les résultats obtenus, introduisant potentiellement des biais dans les détections de polymorphismes \cite{Gunnerud2021, Pucker2020}.
+Dans un génome de référence, si des zones sont manquantes et qu'elles sont assez similaires à d'autres, les lectures provenant de ces zones vont s'aligner aux mauvais endroits.
+Ceci entraîne une détection de faux polymorphisme mononucléotidique ou SNPs et donc induire un biais appelé biais de référence.
+Ce dernier peut aboutir à une sur-estimation de l'hétérozygotie observée et des difficultés à détecter des variants rares ou dans des régions sans homologues dans la référence choisie.
+
+En complément, l’analyse basée sur les k-mers permet d’explorer la diversité des populations en s’affranchissant des biais potentiels liés au génome de référence \cite{Jenike2025, Ondov2016}.
+Cette approche, basée sur des séquences d’ADN de longueur fixe $k$, émerge comme une méthode puissante pour méthode de mesure de diversité \cite{Roberts2025_mbe}.\\
+
+La principale question abordée lors de mon stage est de déterminer l’effet du génome de référence sur l’estimation de l’hétérozygotie résiduelle observée de huit populations de \textit{M. truncatula}, ayant des niveaux variables de diversité génétique.
+Pour celà, j’ai disposé de données NGS de type long lecture pour un individu par population et de données de type lecture courtes pour une vingtaine d'individus par population.
+
+Dans ce rapport, je vais présenter l'analyse des données de séquençage que j'ai réalisée durant mon stage.
+Je vais décrire les données utilisées, puis le cluster de calcul sur lequel j'ai effectué les analyses.
+Ensuite, je vais présenter le \textit{pipeline} d'assemblage et l'analyse des données de séquençage de lectures longue, en mettant l'accent sur les défis rencontrés et les solutions apportées.
+Je continuerai ensuite sur l’analyse de la diversité génétique intra-populationnelle à l'aide de la méthode des k-mers, suivie d'une comparaison des taux d'hétérozygotie résiduelle obtenue à partir des génomes assemblés et avec le génome de référence \textit{A17}.
+De nombreux défis sont apparus tout au long de ce stage, qui m’ont conduit à me focaliser sur l’assemblage de génomes homozygotes ainsi que sur l’optimisation de \textit{pipelines} d’analyse de données de séquençage.

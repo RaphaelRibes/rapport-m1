@@ -1,0 +1,29 @@
+Avant de conclure, je pense qu'il est important de préciser que j'ai mis un point d'honneur à ce que les résultats de ce stage soient reproductibles.
+J'ai mis en place dès le départ, des environments \texttt{pixi} pour chaque étape de l'analyse.
+\texttt{pixi} est un gestionnaire de paquets et un outil de workflow multi-plateforme et multi-langage, construit sur les bases de l'écosystème Conda.
+Son objectif est d'offrir une expérience de développement exceptionnelle, similaire à des gestionnaires de paquets populaires comme Cargo (Rust), mais pour n'importe quel langage.
+Il génère automatiquement des fichiers de verrouillage (\texttt{pixi.lock}) qui garantissent que les environnements peuvent être recréés quasiment à l'identique sur différentes machines et à différents moments.
+En effet, \texttt{pixi} utilise des forges dans lesquelles les paquets sont stockés par différents mainteneurs.
+Même si les paquets sont censés être identiques, il n'est pas impossible qu'un mainteneur modifie un paquet sans changer sa version.
+
+Pour éviter cela, le mieux aurait été de pouvoir utiliser des images \texttt{Docker} ou \texttt{Singularity} pour chaque étape.
+Ces dernières permettent de garantir une reproductibilité quasi totale des environnements.
+En revanche, des solutions telles que \texttt{guix} permettent \og une construction donnée a de forte chances de donner des fichiers identiques bit-à-bit lorsqu’elle est effectuée sur des machines différentes\fg \cite{guixFonctionnalites}.
+Ces solutions commencent à être adoptées, mais ne sont encore que peu utilisées dans le milieu de la bioinformatique.
+
+Il est requis de pouvoir traiter toutes les données efficacement et de manière reproductible.
+C'est pour cette raison que les \textit{workflows} utilisés pour ces analyses sont tous basés sur \texttt{Snakemake} ainsi que des conteneurs \texttt{Singularity}.
+Pour ce qui est des autres scripts que j’ai écrits, ils sont tous stockés dans un dépôt \texttt{Gitlab} dédié, muni d’un environnement \texttt{pixi} ainsi que d’un fichier \texttt{README.md} décrivant son utilisation.\\
+
+\noindent Chaque repertoire peut être retrouvé sur mon \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship}{\underline{Gitlab}}, voici la liste avec leurs liens respectifs :
+\begin{itemize}
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/asm4pg-mtruncatula.git}{\underline{Asm4pg MTruncatula}} : ce dépôt contient la \textit{fork} utilisée pour assembler le génome de \textit{Medicago truncatula} à partir des données de lecture longue.
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/buscoref.git}{\underline{BUSCORef}} : sachant que le score \texttt{BUSCO} de \textit{A17} a été calculé sur \texttt{embryophyta\_odb9} et pas sur \texttt{fabales\_odb10}, j'ai le recalculer.
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/ragtagsorter.git}{\underline{RagTagSorter}} : ce dépôt contient le logiciel utilisé pour trier les contigs de \textit{Medicago truncatula} en fonction de leur appartenance aux scaffolds de \textit{A17}.
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/comparescaffolds.git}{\underline{CompareScaffolds}} : ce dépôt contient les scripts utilisés pour comparer la taille de chaque chromosome dans les scaffolds de \textit{Medicago truncatula} avec ceux de \textit{A17} (\autoref{fig:scaffold_comparison_plot}).
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/GeCKO-MTruncatula.git}{\underline{GeCKO MTruncatula}} : ce dépôt contient la \textit{fork} utilisée pour l'alignement et l'appel de variants \textit{Medicago truncatula} avec des données de lecture courte et longue.
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/plotmapping.git}{\underline{PlotMapping}} : ce dépôt contient les scripts utilisés pour générer les graphiques de la \autoref{fig:long_reads} et \ref{fig:short_reads}.
+    \item \href{https://gitlab.etu.umontpellier.fr/rribes-m1-internship/fahr.git}{\underline{FAHR}} : ce dépôt contient le \textit{pipeline} utilisé pour générer les graphiques de comparaison d'hétérozygotie résiduelle (\autoref{fig:het_residuelle} et \ref{fig:het_diff_simpl})
+\end{itemize}
+\vspace{1em}
+Les liens sont mis visibles pour chaque répertoire dans l'\autoref{subsec:liens_repertoires}.
