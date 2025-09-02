@@ -81,7 +81,6 @@ La fusion des fichiers \texttt{gvcf} se faisait avec \texttt{GenomicsDBImport} d
 
 Ces modifications ont permis de passer l'appel de variants de l'étape la plus longue du \textit{pipeline} à l'étape la plus rapide.
 
-\vspace{1em}
 \subsection{Filtrage des variants}\label{subsec:filtrage-des-variants}
 J'ai développé un \textit{workflow} sous \texttt{Snakemake} pour Filtrer les variants appelés et Analyser l'Hétérozygotie Résiduelle (FAHR).
 L'étape de filtrage se fait avec \texttt{bcftools} et je ne garde que les locus avec une qualité d'alignement d'au moins 30 et une profondeur de base entre 5 et 30.
@@ -89,7 +88,6 @@ Suivant cette étape, on obtient un fichier \texttt{vcf} filtré pour chaque ind
 Un fichier \texttt{tsv} est généré pour chaque population, contenant le nombre de locus homozygotes.
 Ce dernier est ensuite utilisé dans un script \texttt{Python} pour calculer le taux d'hétérozygotie résiduelle pour chaque individu pour chaque population et réaliser les graphiques de cette section.
 
-\vspace{1em}
 \subsection{Impact sur l'estimation du taux d'hétérozygotie résiduelle}\label{subsec:impact-du-genome-de-reference-sur-le-taux-dheterozygotie-residuelle}
 À partir des deux fichiers \texttt{vcf} filtrés obtenus pour chaque population avec alignement sur les références assemblées ou sur A17, on peut calculer le taux d’hétérozygotie résiduelle pour chaque individu (nombre de locus hétérozygotes / nombre de locus total).
 Par manque de temps, les résultats sur lectures longues ne sont pas présentés ici.
